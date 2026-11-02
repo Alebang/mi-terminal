@@ -179,9 +179,13 @@ def install_system_packages():
             ff_deb = "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-amd64.deb"
             tmp_deb = "/tmp/fastfetch.deb"
             try:
-                urllib.request.urlretrieve(ff_deb, tmp_deb)
+                req = urllib.request.Request(ff_deb, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=30) as resp, open(tmp_deb, "wb") as out_f:
+                    shutil.copyfileobj(resp, out_f)
                 subprocess.run(["dpkg", "-i", tmp_deb], check=False, stdout=subprocess.DEVNULL)
-                os.remove(tmp_deb)
+                subprocess.run(["apt-get", "install", "-f", "-y"], check=False, stdout=subprocess.DEVNULL)
+                if os.path.exists(tmp_deb):
+                    os.remove(tmp_deb)
             except Exception:
                 pass
     if shutil.which("fastfetch"):
@@ -360,9 +364,7 @@ format = "[│ ⏱ $duration ]($style)"
 
 [status]
 disabled = false
-style = "bold #ff0055"
-format = "[$symbol$status]($style) "
-symbol = "[✖ "
+format = "[✖ CODE: $status ](bold #ff0055)"
 
 [memory_usage]
 disabled = true

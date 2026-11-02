@@ -253,28 +253,46 @@ fi
 alias ls='eza --icons --group-directories-first'
 alias ll='eza -la --icons --git --group-directories-first'
 alias tree='eza --tree --icons'
-alias cat='batcat'
+if command -v batcat >/dev/null 2>&1; then
+    alias cat='batcat'
+elif command -v bat >/dev/null 2>&1; then
+    alias cat='bat'
+fi
 export BAT_THEME="Dracula"
 alias nano='micro'
 export EDITOR="micro"
 export VISUAL="micro"
 
 # Manuales man a todo color con batcat
-export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
+if command -v batcat >/dev/null 2>&1; then
+    export MANPAGER="sh -c 'col -bx | batcat -l man -p'"
+elif command -v bat >/dev/null 2>&1; then
+    export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
 export MANROFFOPT="-c"
 export EZA_COLORS="di=1;35:ex=1;36:ln=1;33:*.sh=1;36:*.py=1;33:*.json=33:*.toml=33:*.yaml=33:*.yml=33:*.md=1;32:*.zip=1;31:*.tar=1;31:*.gz=1;31:*.png=1;35:*.jpg=1;35:*.gif=1;35"
 alias update='sudo apt update && sudo apt upgrade -y'
 alias cls='clear'
 alias ports='ss -tulpn'
 alias myip="ip -br a"
-alias copy="clip.exe"
-alias pbcopy="clip.exe"
+if command -v clip.exe >/dev/null 2>&1; then
+    alias copy='clip.exe'
+    alias pbcopy='clip.exe'
+elif command -v wl-copy >/dev/null 2>&1; then
+    alias copy='wl-copy'
+    alias pbcopy='wl-copy'
+elif command -v xclip >/dev/null 2>&1; then
+    alias copy='xclip -selection clipboard'
+    alias pbcopy='xclip -selection clipboard'
+fi
 
 # Herramientas Pro V3
 alias lzd='lazydocker'
 alias lg='lazygit'
 alias md='glow'
-alias fd='fdfind'
+if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
+    alias fd='fdfind'
+fi
 alias matrix='cmatrix -b -C cyan -u 7 || true'
 alias matrix-pink='cmatrix -b -C red -u 7 || true'
 alias netrunner='cmatrix -b -C magenta -u 7 || true'
@@ -349,8 +367,14 @@ cheat() {
         return 0
     fi
     local res
-    if res=$(curl -sf "cheat.sh/$1?T" 2>/dev/null) && [ -n "$res" ]; then
-        echo "$res" | batcat -p -l bash 2>/dev/null || echo "$res"
+    if res=$(curl -sf -m 4 "cheat.sh/$1?T" 2>/dev/null) && [ -n "$res" ]; then
+        if command -v batcat >/dev/null 2>&1; then
+            echo "$res" | batcat -p -l bash 2>/dev/null
+        elif command -v bat >/dev/null 2>&1; then
+            echo "$res" | bat -p -l bash 2>/dev/null
+        else
+            echo "$res"
+        fi
     elif command -v tldr >/dev/null 2>&1; then
         tldr "$1"
     else
@@ -382,11 +406,11 @@ weather() {
     [ "$cols" -lt 126 ] && q="m1nFQ"
     [ "$cols" -lt 65 ] && q="0mQ"
 
-    curl -s "wttr.in/${loc}?${q}" 2>/dev/null | sed -E \
+    curl -s -m 4 "wttr.in/${loc}?${q}" 2>/dev/null | sed -E \
         -e 's/([─┌┐└┘├┤┬┴┼│]+)/\\x1b[1;35m\\1\\x1b[0m/g' \
         -e 's/\\b(Morning|Noon|Evening|Night)\\b/\\x1b[1;36m\\1\\x1b[0m/g' \
         -e 's/\\b([A-Z][a-z]{2} [0-9]{1,2} [A-Z][a-z]{2})\\b/\\x1b[1;31m\\1\\x1b[0m/g' \
-        -e 's/\\b(Sunny|Clear|Partly cloudy|Cloudy|Overcast|Patchy rain|Light rain|Moderate rain|Heavy rain|Fog|Mist)\\b/\\x1b[1;36m\\1\\x1b[0m/g' || curl -s "wttr.in/${loc}?0Q"
+        -e 's/\\b(Sunny|Clear|Partly cloudy|Cloudy|Overcast|Patchy rain|Light rain|Moderate rain|Heavy rain|Fog|Mist)\\b/\\x1b[1;36m\\1\\x1b[0m/g' || curl -s -m 4 "wttr.in/${loc}?0Q"
 }
 
 # Abrir archivos, carpetas o URLs con su aplicacion predeterminada
@@ -521,22 +545,40 @@ if [[ -f /etc/profile.d/grc.sh ]]; then
 fi
 
 # Zoxide y Starship
-eval "$(zoxide init bash)"
-export STARSHIP_LOG="error"
-eval "$(starship init bash)"
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
+fi
+if command -v starship >/dev/null 2>&1; then
+    export STARSHIP_LOG="error"
+    eval "$(starship init bash)"
+fi
 
 # FZF Cyberpunk Theme & Keybindings Supercargados V3
 export FZF_DEFAULT_OPTS="--height 50% --layout=reverse --border --color=bg+:#1a102f,bg:#0d0a1a,spinner:#00ff9f,hl:#ff0055,fg:#e0f7fa,header:#00f0ff,info:#ffe600,pointer:#00ff9f,marker:#00ff9f,fg+:#ffffff,prompt:#00f0ff,hl+:#ff0055"
+_fd_cmd=""
 if command -v fdfind >/dev/null 2>&1; then
-    export FZF_DEFAULT_COMMAND='fdfind --type f --strip-cwd-prefix --hidden --follow --exclude .git'
+    _fd_cmd="fdfind"
+elif command -v fd >/dev/null 2>&1; then
+    _fd_cmd="fd"
+fi
+if [ -n "$_fd_cmd" ]; then
+    export FZF_DEFAULT_COMMAND="$_fd_cmd --type f --strip-cwd-prefix --hidden --follow --exclude .git"
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_ALT_C_COMMAND='fdfind --type d --strip-cwd-prefix --hidden --follow --exclude .git'
+    export FZF_ALT_C_COMMAND="$_fd_cmd --type d --strip-cwd-prefix --hidden --follow --exclude .git"
 fi
+unset _fd_cmd
 
-# Previsualizacion en vivo con batcat (archivos) y eza (directorios)
+# Previsualizacion en vivo con batcat/bat (archivos) y eza (directorios)
+_bat_cmd=""
 if command -v batcat >/dev/null 2>&1; then
-    export FZF_CTRL_T_OPTS="--preview 'batcat --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}' --preview-window=right:60%:wrap"
+    _bat_cmd="batcat"
+elif command -v bat >/dev/null 2>&1; then
+    _bat_cmd="bat"
 fi
+if [ -n "$_bat_cmd" ]; then
+    export FZF_CTRL_T_OPTS="--preview '$_bat_cmd --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}' --preview-window=right:60%:wrap"
+fi
+unset _bat_cmd
 if command -v eza >/dev/null 2>&1; then
     export FZF_ALT_C_OPTS="--preview 'eza --tree --icons -L 2 {} 2>/dev/null' --preview-window=right:50%"
 fi
@@ -840,7 +882,10 @@ def install_fonts_windows():
     tmp_archive = os.path.join(tempfile.gettempdir(), "jbm_setup.tar.xz")
     try:
         print("  -> Descargando JetBrainsMono.tar.xz...", flush=True)
-        urllib.request.urlretrieve(archive_url, tmp_archive)
+        req = urllib.request.Request(archive_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp, open(tmp_archive, "wb") as out_f:
+            import shutil
+            shutil.copyfileobj(resp, out_f)
         import tarfile
         with tarfile.open(tmp_archive, "r:xz") as tar:
             for member in tar.getmembers():
@@ -857,11 +902,10 @@ def install_fonts_windows():
     except Exception as e:
         print(f"     [!] Error descargando/instalando fuentes: {e}", flush=True)
     finally:
+        winreg.CloseKey(reg_key)
         if os.path.exists(tmp_archive):
             try: os.remove(tmp_archive)
             except Exception: pass
-
-    winreg.CloseKey(reg_key)
     try:
         HWND_BROADCAST = 0xFFFF
         WM_FONTCHANGE = 0x001D
@@ -886,7 +930,7 @@ def configure_windows_terminal():
 
     if wt_file:
         try:
-            with open(wt_file, "r", encoding="utf-8") as f:
+            with open(wt_file, "r", encoding="utf-8-sig") as f:
                 raw_content = f.read()
             try:
                 data = json.loads(raw_content)
@@ -923,7 +967,12 @@ def configure_windows_terminal():
             data["initialCols"] = 128
             data["initialRows"] = 31
 
-            defaults = data.setdefault("profiles", {}).setdefault("defaults", {})
+            if isinstance(data.get("profiles"), list):
+                profiles_dict = {"list": data["profiles"], "defaults": {}}
+                data["profiles"] = profiles_dict
+            else:
+                profiles_dict = data.setdefault("profiles", {})
+            defaults = profiles_dict.setdefault("defaults", {})
             defaults["colorScheme"] = "Cyberpunk Netrunner"
             # Ligaduras activadas (calt) y contraste adaptativo con JetBrainsMono NF
             defaults["font"] = {"face": "JetBrainsMono NF", "size": 11.0, "features": {"calt": 1}}
@@ -1061,8 +1110,9 @@ def setup_wsl(skip_windows=False):
     print("\n=== Comprobando requisitos previos de WSL ===", flush=True)
     try:
         res = subprocess.run(["wsl", "-l", "-q"], capture_output=True, timeout=10)
-        distros = res.stdout.decode("utf-16le", errors="ignore").splitlines()
-        distros = [d.strip() for d in distros if d.strip()]
+        raw = res.stdout
+        decoded = raw.decode("utf-16le", errors="ignore") if b"\x00" in raw else raw.decode("utf-8", errors="ignore")
+        distros = [d.strip() for d in decoded.splitlines() if d.strip()]
         ubuntu_distro = next((d for d in distros if "ubuntu" in d.lower()), None)
         if not ubuntu_distro:
             print("  [!] ERROR: No se detecto ninguna distribucion de Ubuntu en WSL.", flush=True)
@@ -1086,7 +1136,9 @@ def setup_wsl(skip_windows=False):
 
     print("\n=== [3/4] Instalando / actualizando herramientas V3 Pro en WSL (Ubuntu) ===", flush=True)
     root_script = """set -e
+cd /root 2>/dev/null || true
 export DEBIAN_FRONTEND=noninteractive
+command -v add-apt-repository >/dev/null 2>&1 && add-apt-repository -y universe 2>/dev/null || true
 cat << 'SYSCTLEOF' > /etc/sysctl.d/99-cyberpunk-perf.conf
 vm.vfs_cache_pressure = 50
 vm.swappiness = 10
@@ -1152,16 +1204,19 @@ fi
 
     print("\n=== [4/4] Configurando entorno de usuario V3 Pro en WSL ===", flush=True)
     user_script = f"""set -e
+cd "$HOME"
 
 # Actualizar cache de tldr
 command -v tldr >/dev/null 2>&1 && tldr --update >/dev/null 2>&1 || true
 
 # ble.sh
 if [ ! -f "$HOME/.local/share/blesh/ble.sh" ]; then
-    curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf -
+    mkdir -p /tmp/blesh_install && cd /tmp/blesh_install
+    curl -fsSL https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf -
     mkdir -p "$HOME/.local/share/blesh"
     cp -rf ble-nightly/* "$HOME/.local/share/blesh/"
-    rm -rf ble-nightly
+    cd "$HOME"
+    rm -rf /tmp/blesh_install
 fi
 TERM=xterm-256color bash -c "source \\"$HOME/.local/share/blesh/ble.sh\\" --noattach" >/dev/null 2>&1 || true
 
@@ -1341,7 +1396,10 @@ def setup_native_linux():
         tmp_archive = os.path.join(tempfile.gettempdir(), "jbm_linux_setup.tar.xz")
         try:
             print("  -> Descargando JetBrainsMono.tar.xz para Linux...", flush=True)
-            urllib.request.urlretrieve(archive_url, tmp_archive)
+            req = urllib.request.Request(archive_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp, open(tmp_archive, "wb") as out_f:
+                import shutil
+                shutil.copyfileobj(resp, out_f)
             import tarfile
             with tarfile.open(tmp_archive, "r:xz") as tar:
                 for member in tar.getmembers():
@@ -1378,6 +1436,10 @@ def setup_native_linux():
     # 2. Paquetes del sistema
     print("\n=== [2/3] Instalando herramientas del sistema V3 Pro ===", flush=True)
     is_root = os.geteuid() == 0 if hasattr(os, "geteuid") else False
+    if not is_root and shutil.which("sudo") is None:
+        print("  [!] Error: 'sudo' no esta instalado en este sistema.", flush=True)
+        print("      Por favor ejecuta este instalador como usuario root.", flush=True)
+        sys.exit(1)
     sudo_prefix = [] if is_root else ["sudo"]
 
     subprocess.run(sudo_prefix + ["apt-get", "update", "-y"], check=False)
@@ -1453,10 +1515,12 @@ fi
     if not os.path.exists(blesh_dir):
         print("  -> Descargando ble.sh...", flush=True)
         ble_script = f"""set -e
-curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf -
+mkdir -p /tmp/blesh_install && cd /tmp/blesh_install
+curl -fsSL https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf -
 mkdir -p "{blesh_dir}"
 cp -rf ble-nightly/* "{blesh_dir}/"
-rm -rf ble-nightly
+cd "$HOME"
+rm -rf /tmp/blesh_install
 """
         subprocess.run(["bash", "-c", ble_script], check=True)
         fix_ownership(blesh_dir)
