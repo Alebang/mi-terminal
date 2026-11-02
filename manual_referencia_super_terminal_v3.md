@@ -43,7 +43,7 @@ Tu terminal no utiliza la configuración por defecto de Windows; está ajustada 
     * `>=` y `<=` se muestran como `≥` y `≤`
 * **Fondo y Contraste:** 
   * Fondo negro/púrpura profundo sólido (`#08090F`) con opacidad al 100% y `"adjustIndistinguishableColors": "always"` (evita que textos oscuros se pierdan en el fondo).
-  * Imagen/GIF de fondo: Enlazado dinámicamente a `lofi_city_skyline.gif` con alineación en la esquina inferior derecha (`bottomRight`) y opacidad suave al 20% (`0.2`), manteniendo el contraste óptimo del texto.
+  * Imagen/GIF de fondo: Enlazado dinámicamente a `lofi_city_skyline.gif` con alineación en la esquina inferior derecha (`bottomRight`) y opacidad suave al 25% (`0.25`), manteniendo el contraste óptimo del texto.
 * **Cursor Cyberpunk:** Bloque sólido (`filledBox`) en color verde neón pulsante (`#00ff9f`).
 * **Sonidos y Notificaciones:** `bellStyle: ["audible", "taskbar"]` activado para avisar cuando un proceso largo en segundo plano finaliza.
 

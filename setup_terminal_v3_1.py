@@ -24,12 +24,12 @@ Script todo-en-uno automatizado Cyberpunk Terminal - EDICION V3.1 AESTHETIC:
   - Opcion 2: Linux Nativo (Ubuntu / Debian / derivados)
 
 Mejoras Esteticas V3.1 (sobre V3 Pro):
-  - 1. Fondo Acrylic translucido con blur (opacity 88) en Windows Terminal.
+  - 1. Fondo optimizado (solido #08090F) con GIF animado cyberpunk a 25% opacidad.
   - 2. Cursor neon pulsante (#00ff9f) para contraste optimo en fondo oscuro.
   - 3. Separadores Powerline con Nerd Font en Starship (jobs en background, python virtualenv).
   - 4. Bootloader animado typewriter linea por linea (estilo sci-fi).
   - 5. EZA_COLORS expandido con +40 extensiones clasificadas y paleta 256 colores.
-  - 6. Background image procedural cyberpunk grid/circuit a 8% de opacidad sutil.
+  - 6. Viewport calibrado (initialRows 32) para ajuste pixel-perfect de bootloader y fastfetch.
   - 7. Sonidos y efectos bellStyle (audible + taskbar) en Windows Terminal.
   - 8. Fastfetch con modulo datetime y separador estetico.
   - 9. GRC aliases completos (ping, make, gcc, g++, netstat, diff, dig, mount, ps, tail, head).
@@ -45,13 +45,13 @@ Mejoras V3 Pro:
   - Optimizacion ble.sh aislada del disco de Windows para tecleo con latencia cero.
 
 Uso interactivo:
-    python setup_terminal_V3.py          (Windows)
-    python3 setup_terminal_V3.py         (Linux / WSL)
-    bash setup_terminal_V3.py            (Linux / WSL)
+    python setup_terminal_v3_1.py          (Windows)
+    python3 setup_terminal_v3_1.py         (Linux / WSL)
+    bash setup_terminal_v3_1.py            (Linux / WSL)
 
 Uso no interactivo:
-    python setup_terminal_V3.py --wsl
-    python setup_terminal_V3.py --linux
+    python setup_terminal_v3_1.py --wsl
+    python setup_terminal_v3_1.py --linux
 """
 import configparser
 import json
@@ -870,10 +870,14 @@ LAZYGIT_CONFIG = """gui:
 
 
 def parse_jsonc(text):
-    text = re.sub(r'//.*', '', text)
-    text = re.sub(r'/\*[\s\S]*?\*/', '', text)
-    text = re.sub(r',(\s*[}\]])', r'\1', text)
-    return json.loads(text)
+    pattern = r'("(?:\\.|[^"\\])*")|//[^\r\n]*|/\*[\s\S]*?\*/'
+    def replace_comments(match):
+        if match.group(1):
+            return match.group(1)
+        return ""
+    clean = re.sub(pattern, replace_comments, text)
+    clean = re.sub(r',(\s*[}\]])', r'\1', clean)
+    return json.loads(clean)
 
 
 def install_fonts_windows():
@@ -936,68 +940,6 @@ def install_fonts_windows():
     except Exception:
         pass
     print("  [OK] Fuentes instaladas y registradas correctamente.", flush=True)
-
-
-def _generate_cyberpunk_bg(out_path, width=1920, height=1080):
-    """Genera una imagen PNG procedural cyberpunk grid/circuit sin dependencias externas."""
-    import struct
-    import zlib
-
-    # Base background: #08090F (RGB: 8, 9, 15)
-    bg_r, bg_g, bg_b = 8, 9, 15
-    # Grid lines: #16192B (RGB: 22, 25, 43)
-    grid_r, grid_g, grid_b = 22, 25, 43
-    # Neon Cyan circuit accent: (RGB: 10, 45, 55)
-    cyan_r, cyan_g, cyan_b = 10, 45, 55
-    # Neon Pink node accent: (RGB: 50, 10, 25)
-    pink_r, pink_g, pink_b = 50, 10, 25
-
-    grid_spacing = 64
-
-    raw_rows = []
-    for y in range(height):
-        row = bytearray(width * 3)
-        is_grid_y = (y % grid_spacing == 0)
-        is_circuit_y = (y % (grid_spacing * 4) == 0)
-
-        for x in range(width):
-            idx = x * 3
-            is_grid_x = (x % grid_spacing == 0)
-
-            if is_grid_x and is_grid_y:
-                row[idx] = pink_r
-                row[idx+1] = pink_g
-                row[idx+2] = pink_b
-            elif is_circuit_y and (x % 128 < 96):
-                row[idx] = cyan_r
-                row[idx+1] = cyan_g
-                row[idx+2] = cyan_b
-            elif is_grid_x or is_grid_y:
-                row[idx] = grid_r
-                row[idx+1] = grid_g
-                row[idx+2] = grid_b
-            else:
-                row[idx] = bg_r
-                row[idx+1] = bg_g
-                row[idx+2] = bg_b
-
-        raw_rows.append(b"\x00" + bytes(row))
-
-    raw_data = b"".join(raw_rows)
-    compressed = zlib.compress(raw_data, 6)
-
-    def png_chunk(chunk_type, data):
-        c = chunk_type + data
-        return struct.pack(">I", len(data)) + c + struct.pack(">I", zlib.crc32(c) & 0xffffffff)
-
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    png = b"\x89PNG\r\n\x1a\n"
-    png += png_chunk(b"IHDR", ihdr)
-    png += png_chunk(b"IDAT", compressed)
-    png += png_chunk(b"IEND", b"")
-
-    with open(out_path, "wb") as f:
-        f.write(png)
 
 
 def configure_windows_terminal():
@@ -1080,15 +1022,6 @@ def configure_windows_terminal():
             except Exception:
                 pass
 
-            # Generar background cyberpunk grid procedural
-            bg_path = os.path.join(os.path.dirname(wt_file), "cyberpunk_bg.png")
-            try:
-                _generate_cyberpunk_bg(bg_path)
-                print("  [OK] Background cyberpunk grid generado.", flush=True)
-            except Exception as e:
-                print(f"  [!] No se pudo generar background: {e}", flush=True)
-                bg_path = None
-
             profiles_list = data.get("profiles", {}).get("list", [])
             for p in profiles_list:
                 p_name = p.get("name", "").lower()
@@ -1099,14 +1032,11 @@ def configure_windows_terminal():
                     p["cursorShape"] = "filledBox"
                     p["icon"] = "ms-appdata:///local/oni_icon.png"
                     p["bellStyle"] = ["audible", "taskbar"]
-                    p["opacity"] = 88
-                    p["useAcrylic"] = True
-                    # Configurar fondo original V3 portable
                     p["opacity"] = 100
                     p["useAcrylic"] = False
                     if os.path.exists(dest_gif):
                         p["backgroundImage"] = dest_gif.replace("\\", "/")
-                        p["backgroundImageOpacity"] = 0.2
+                        p["backgroundImageOpacity"] = 0.25
                         p["backgroundImageAlignment"] = "bottomRight"
                         p["backgroundImageStretchMode"] = "uniformToFill" 
                     if "experimental.pixelShaderPath" in p:
@@ -1420,6 +1350,8 @@ fi
 cat << 'EOF' >> "$HOME/.bashrc"
 
 {BASHRC_CONFIG}EOF
+
+sed -i 's/\r$//' "$HOME/.bashrc"
 """
     subprocess.run(["wsl", "-d", ubuntu_distro, "bash"], input=user_script.replace("\r\n", "\n").encode("utf-8"), check=True)
     print("  [OK] Configuracion de usuario en WSL completada.", flush=True)
@@ -1463,11 +1395,47 @@ def setup_native_linux():
     print("\n=== [1/3] Instalando fuentes (JetBrainsMono NF & MesloLGS NF) ===", flush=True)
     fonts_dir = os.path.join(target_home, ".local", "share", "fonts")
     os.makedirs(fonts_dir, exist_ok=True)
+
+    # Descarga e instalacion de JetBrainsMono NF (.tar.xz)
+    jbm_fonts = [
+        "JetBrainsMonoNerdFont-Regular.ttf",
+        "JetBrainsMonoNerdFont-Bold.ttf",
+        "JetBrainsMonoNerdFont-Italic.ttf",
+        "JetBrainsMonoNerdFont-BoldItalic.ttf",
+    ]
+    missing_jbm = [f for f in jbm_fonts if not os.path.exists(os.path.join(fonts_dir, f))]
+    if missing_jbm:
+        archive_url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
+        tmp_archive = os.path.join(tempfile.gettempdir(), "jbm_linux_setup.tar.xz")
+        try:
+            print("  -> Descargando JetBrainsMono.tar.xz para Linux...", flush=True)
+            urllib.request.urlretrieve(archive_url, tmp_archive)
+            import tarfile
+            with tarfile.open(tmp_archive, "r:xz") as tar:
+                for member in tar.getmembers():
+                    if member.name in jbm_fonts:
+                        dest_path = os.path.join(fonts_dir, member.name)
+                        with tar.extractfile(member) as src, open(dest_path, "wb") as dst:
+                            dst.write(src.read())
+            print("  [OK] Fuentes JetBrainsMono NF extraidas con exito.", flush=True)
+        except Exception as e:
+            print(f"     [!] Error descargando fuentes JetBrainsMono: {e}", flush=True)
+        finally:
+            if os.path.exists(tmp_archive):
+                try: os.remove(tmp_archive)
+                except Exception: pass
+
+    # Fuentes complementarias individuales (MesloLGS)
     for font_name, url in FONTS.items():
-        dest_path = os.path.join(fonts_dir, font_name)
-        if not os.path.exists(dest_path) and not url.endswith(".tar.xz"):
-            print(f"  -> Descargando {font_name}...", flush=True)
-            urllib.request.urlretrieve(url, dest_path)
+        if not url.endswith(".tar.xz"):
+            dest_path = os.path.join(fonts_dir, font_name)
+            if not os.path.exists(dest_path):
+                print(f"  -> Descargando {font_name}...", flush=True)
+                try:
+                    urllib.request.urlretrieve(url, dest_path)
+                except Exception as e:
+                    print(f"     [!] Error descargando {font_name}: {e}", flush=True)
+
     fix_ownership(fonts_dir)
     try:
         subprocess.run(["fc-cache", "-f", fonts_dir], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -1626,7 +1594,7 @@ rm -rf ble-nightly
         f.write(content + "\n\n" + BASHRC_CONFIG + "\n")
     fix_ownership(bashrc_path)
 
-    print("  [OK] Entorno de usuario V3 Pro configurado.", flush=True)
+    print("  [OK] Entorno de usuario V3.1 Aesthetic configurado.", flush=True)
     print("\n🚀 ¡Instalacion V3.1 en Linux Nativo completada con exito!", flush=True)
 
 
@@ -1636,8 +1604,8 @@ def main():
     print("=" * 60, flush=True)
 
     if "-h" in sys.argv or "--help" in sys.argv:
-        print("\nUso del instalador V3:")
-        print("    python setup_terminal_V3.py [OPCIONES]      (o en Linux: bash setup_terminal_V3.py)\n")
+        print("\nUso del instalador V3.1 Aesthetic:")
+        print("    python setup_terminal_v3_1.py [OPCIONES]      (o en Linux: bash setup_terminal_v3_1.py)\n")
         print("Opciones disponibles:")
         print("    (sin argumentos)   Abre el menu interactivo segun el sistema operativo.")
         print("    --wsl              Instala en Windows Terminal + WSL (Ubuntu).")
@@ -1670,9 +1638,9 @@ def main():
 
     if "--linux" in sys.argv or "--native" in sys.argv:
         if IS_WINDOWS:
-            print("\n[*] Este archivo 'setup_terminal_V3.py' es universal.")
+            print("\n[*] Este archivo 'setup_terminal_v3_1.py' es universal.")
             print("    Para instalar en Linux nativo, ejecuta:", flush=True)
-            print("        python3 setup_terminal_V3.py   (o: bash setup_terminal_V3.py)\n", flush=True)
+            print("        python3 setup_terminal_v3_1.py   (o: bash setup_terminal_v3_1.py)\n", flush=True)
         else:
             setup_native_linux()
         return
@@ -1680,7 +1648,7 @@ def main():
     # Modo interactivo
     if IS_WINDOWS:
         print("\nEntorno detectado: Windows", flush=True)
-        print("\n¿Donde deseas instalar la configuracion V3 Pro?", flush=True)
+        print("\n¿Donde deseas instalar la configuracion V3.1 Aesthetic?", flush=True)
         print("  [1] WSL (Ubuntu) + Windows Terminal (Instalacion inteligente / detecta lo ya instalado)", flush=True)
         print("  [2] Solo WSL (Omitir fuentes y configuracion de Windows Terminal)", flush=True)
         print("  [3] Informacion para Linux Nativo / Llevar a otra maquina", flush=True)
@@ -1697,14 +1665,14 @@ def main():
             setup_wsl(skip_windows=True)
         elif choice == "3":
             print("\n" + "=" * 55, flush=True)
-            print("🚀 ARCHIVO UNIVERSAL TODO-EN-UNO V3 PRO", flush=True)
+            print("🚀 ARCHIVO UNIVERSAL TODO-EN-UNO V3.1 AESTHETIC", flush=True)
             print("=" * 55, flush=True)
             print("Para llevarlo a otra maquina con Linux (Ubuntu, Debian, Fedora, Arch, Mint):", flush=True)
-            print("  1. Copia este archivo 'setup_terminal_V3.py' a la otra maquina.", flush=True)
+            print("  1. Copia este archivo 'setup_terminal_v3_1.py' a la otra maquina.", flush=True)
             print("  2. Ejecutalo en una terminal con cualquiera de estos comandos:", flush=True)
-            print("       python3 setup_terminal_V3.py", flush=True)
-            print("       bash setup_terminal_V3.py", flush=True)
-            print("       ./setup_terminal_V3.py", flush=True)
+            print("       python3 setup_terminal_v3_1.py", flush=True)
+            print("       bash setup_terminal_v3_1.py", flush=True)
+            print("       ./setup_terminal_v3_1.py", flush=True)
         else:
             print("Operacion cancelada.", flush=True)
 
@@ -1716,7 +1684,7 @@ def main():
     elif is_wsl:
         print("\nEntorno detectado: WSL (Ubuntu sobre Windows)", flush=True)
         print("\n¿Que deseas hacer?", flush=True)
-        print("  [1] Actualizar este entorno WSL a la Edicion V3 Pro", flush=True)
+        print("  [1] Actualizar este entorno WSL a la Edicion V3.1 Aesthetic", flush=True)
         print("  [2] Salir", flush=True)
 
         try:
@@ -1730,8 +1698,8 @@ def main():
             print("Operacion cancelada.", flush=True)
     else:
         print("\nEntorno detectado: Linux Nativo", flush=True)
-        print("\n¿Deseas configurar este Linux con la Edicion V3 Pro?", flush=True)
-        print("  [1] Si, instalar Cyberpunk V3 Pro", flush=True)
+        print("\n¿Deseas configurar este Linux con la Edicion V3.1 Aesthetic?", flush=True)
+        print("  [1] Si, instalar Cyberpunk V3.1 Aesthetic", flush=True)
         print("  [2] Salir", flush=True)
 
         try:

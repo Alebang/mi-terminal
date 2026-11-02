@@ -803,10 +803,14 @@ LAZYGIT_CONFIG = """gui:
 
 
 def parse_jsonc(text):
-    text = re.sub(r'//.*', '', text)
-    text = re.sub(r'/\*[\s\S]*?\*/', '', text)
-    text = re.sub(r',(\s*[}\]])', r'\1', text)
-    return json.loads(text)
+    pattern = r'("(?:\\.|[^"\\])*")|//[^\r\n]*|/\*[\s\S]*?\*/'
+    def replace_comments(match):
+        if match.group(1):
+            return match.group(1)
+        return ""
+    clean = re.sub(pattern, replace_comments, text)
+    clean = re.sub(r',(\s*[}\]])', r'\1', clean)
+    return json.loads(clean)
 
 
 def install_fonts_windows():
@@ -960,6 +964,13 @@ def configure_windows_terminal():
                     p["cursorColor"] = "#00f0ff"
                     p["cursorShape"] = "filledBox"
                     p["icon"] = "ms-appdata:///local/oni_icon.png"
+                    p["opacity"] = 100
+                    p["useAcrylic"] = False
+                    if os.path.exists(dest_gif):
+                        p["backgroundImage"] = dest_gif.replace("\\", "/")
+                        p["backgroundImageOpacity"] = 0.25
+                        p["backgroundImageAlignment"] = "bottomRight"
+                        p["backgroundImageStretchMode"] = "uniformToFill"
                     if "experimental.pixelShaderPath" in p:
                         del p["experimental.pixelShaderPath"]
                     if "guid" in p:
@@ -1271,6 +1282,8 @@ fi
 cat << 'EOF' >> "$HOME/.bashrc"
 
 {BASHRC_CONFIG}EOF
+
+sed -i 's/\r$//' "$HOME/.bashrc"
 """
     subprocess.run(["wsl", "-d", ubuntu_distro, "bash"], input=user_script.replace("\r\n", "\n").encode("utf-8"), check=True)
     print("  [OK] Configuracion de usuario en WSL completada.", flush=True)
@@ -1314,11 +1327,47 @@ def setup_native_linux():
     print("\n=== [1/3] Instalando fuentes (JetBrainsMono NF & MesloLGS NF) ===", flush=True)
     fonts_dir = os.path.join(target_home, ".local", "share", "fonts")
     os.makedirs(fonts_dir, exist_ok=True)
+
+    # Descarga e instalacion de JetBrainsMono NF (.tar.xz)
+    jbm_fonts = [
+        "JetBrainsMonoNerdFont-Regular.ttf",
+        "JetBrainsMonoNerdFont-Bold.ttf",
+        "JetBrainsMonoNerdFont-Italic.ttf",
+        "JetBrainsMonoNerdFont-BoldItalic.ttf",
+    ]
+    missing_jbm = [f for f in jbm_fonts if not os.path.exists(os.path.join(fonts_dir, f))]
+    if missing_jbm:
+        archive_url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
+        tmp_archive = os.path.join(tempfile.gettempdir(), "jbm_linux_setup.tar.xz")
+        try:
+            print("  -> Descargando JetBrainsMono.tar.xz para Linux...", flush=True)
+            urllib.request.urlretrieve(archive_url, tmp_archive)
+            import tarfile
+            with tarfile.open(tmp_archive, "r:xz") as tar:
+                for member in tar.getmembers():
+                    if member.name in jbm_fonts:
+                        dest_path = os.path.join(fonts_dir, member.name)
+                        with tar.extractfile(member) as src, open(dest_path, "wb") as dst:
+                            dst.write(src.read())
+            print("  [OK] Fuentes JetBrainsMono NF extraidas con exito.", flush=True)
+        except Exception as e:
+            print(f"     [!] Error descargando fuentes JetBrainsMono: {e}", flush=True)
+        finally:
+            if os.path.exists(tmp_archive):
+                try: os.remove(tmp_archive)
+                except Exception: pass
+
+    # Fuentes complementarias individuales (MesloLGS)
     for font_name, url in FONTS.items():
-        dest_path = os.path.join(fonts_dir, font_name)
-        if not os.path.exists(dest_path) and not url.endswith(".tar.xz"):
-            print(f"  -> Descargando {font_name}...", flush=True)
-            urllib.request.urlretrieve(url, dest_path)
+        if not url.endswith(".tar.xz"):
+            dest_path = os.path.join(fonts_dir, font_name)
+            if not os.path.exists(dest_path):
+                print(f"  -> Descargando {font_name}...", flush=True)
+                try:
+                    urllib.request.urlretrieve(url, dest_path)
+                except Exception as e:
+                    print(f"     [!] Error descargando {font_name}: {e}", flush=True)
+
     fix_ownership(fonts_dir)
     try:
         subprocess.run(["fc-cache", "-f", fonts_dir], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

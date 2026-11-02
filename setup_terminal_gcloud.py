@@ -22,6 +22,13 @@
 
 import os
 import sys
+
+# --- VERIFICACION DE PLATAFORMA ---
+if sys.platform == "win32":
+    print("\n[!] Este script está diseñado exclusivamente para servidores Linux (Google Cloud Debian 13).")
+    print("    Para Windows o WSL, ejecuta setup_terminal_v3_1.py o setup_terminal_V3.py.\n")
+    sys.exit(1)
+
 import subprocess
 import shutil
 import urllib.request
@@ -311,7 +318,7 @@ def configure_starship(target_home, uid, gid):
 format = \"\"\"
 [](fg:#ff007f)\\
 $os\\
-[☁️ GCLOUD // operaciones](bg:#ff007f fg:#0f0a1c bold)\\
+[⚡ GCLOUD // ORBITAL](bg:#ff007f fg:#0f0a1c bold)\\
 [](fg:#ff007f bg:#1a102f)\\
 $directory\\
 $git_branch\\
@@ -523,8 +530,8 @@ fi
 # --- BOOTLOADER INTERACTIVO CLOUD ---
 if [[ $- == *i* ]]; then
     local_ip=$(hostname -I 2>/dev/null | awk '{print $1}')
-    echo -e "\\e[1;35m┌── [\\e[1;36m ☁️ ALEXTEC // GCLOUD ORBITAL NODE \\e[1;35m] ────────────────────────────────────────\\e[0m"
-    echo -e "\\e[1;35m├── \\e[1;33m☁️ ZONE: europe-southwest1-b // INSTANCE: operaciones // DEBIAN 13\\e[0m"
+    echo -e "\\e[1;35m┌── [\\e[1;36m ⚡ ALEXTEC // GCLOUD ORBITAL NODE \\e[1;35m] ────────────────────────────────────────\\e[0m"
+    echo -e "\\e[1;35m├── \\e[1;33m📡 GRID: ORBITAL_UPLINK // SECTOR: CYBERSPACE-RELAY // PROTOCOL: ICE-SECURE\\e[0m"
     echo -e "\\e[1;35m└── \\e[1;32m🌐 VPC: ${local_ip:-10.x.x.x} // STATUS: ONLINE // ICE_FIREWALL: ARMED\\e[0m\\n"
     if command -v fastfetch >/dev/null 2>&1; then
         fastfetch
@@ -561,10 +568,10 @@ def main():
     print("\n" + "#"*70)
     print("      ALEXTEC // DESPLIEGUE GCLOUD ORBITAL NODE (DEBIAN 13)")
     print("#"*70)
-    print(f" -> Usuario destino: {username}")
-    print(f" -> Directorio Home: {home_dir}")
-    print(f" -> Zona detectada:  europe-southwest1-b (Madrid)")
-    print(f" -> Nodo:            operaciones")
+    print(f" -> Operador:        {username}")
+    print(f" -> Matriz Home:     {home_dir}")
+    print(f" -> Sector Grid:     ORBITAL-RELAY // NIGHT_CITY_CLOUD")
+    print(f" -> Nodo de Enlace:  CYBER_DECK_MAINFRAME (Debian 13)")
     print("#"*70)
 
     configure_swap()
