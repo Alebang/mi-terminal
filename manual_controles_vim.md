@@ -296,24 +296,31 @@ Para insertar comentarios (`#` o `//`) al inicio de 10 líneas a la vez:
 ## 10. Chuleta Resumen de Bolsillo (Cheat Sheet)
 
 ```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       ⚡ VIM NETRUNNER CHEAT SHEET                          │
-├───────────────────────┬─────────────────────────┬───────────────────────────┤
-│ NAVEGACIÓN            │ ACCIONES & CAMBIO       │ OBJETOS DE TEXTO          │
-│  h/j/k/l : ← ↓ ↑ →    │  i / a : Insertar / Append│  ci" : Cambia dentro "  │
-│  w / b   : Palabras   │  I / A : Inicio / Fin   │  ci( : Cambia dentro (  │
-│  0 / $   : Inicio / Fin│  o / O : Línea abajo/arriba│  ci{ : Cambia dentro {  │
-│  gg / G  : Inicio / Fin│  dd    : Borrar línea   │  cit : Cambia etiqueta  │
-│  42G     : Ir línea 42 │  yy    : Copiar línea   │  diw : Borra palabra    │
-│  %       : Salta pareja│  p / P : Pegar tras/antes│  yap : Copia párrafo    │
-│  f<c>    : Salta a <c> │  c$    : Cambia hasta fin│  dG  : Borra hasta fin  │
-├───────────────────────┼─────────────────────────┼───────────────────────────┤
-│ BÚSQUEDA & REEMPLAZO  │ MULTI-CURSOR & VISUAL   │ VENTANAS & ARCHIVOS       │
-│  /texto  : Buscar     │  v     : Selección char │  :vsp: Split vertical     │
-│  n / N   : Siguiente  │  V     : Selección línea│  :sp : Split horizontal   │
-│  *       : Busca palabra│ Ctrl+v: Bloque columna │  Ctrl+w h/j/k/l: Moverse  │
-│  :%s/a/b/g : Reemplazo │  > / < : Sangría        │  :w  : Guardar            │
-│  .       : Repite acción│  u     : Deshacer       │  :q! : Salir sin guardar  │
-│  Ctrl+r  : Rehacer    │  "+y   : Copiar al S.O. │  :wq : Guardar y salir    │
-└───────────────────────┴─────────────────────────┴───────────────────────────┘
+┌───────────────────────────────────────────────────────────────────┐
+│                  :: VIM NETRUNNER CHEAT SHEET ::                  │
+├─────────────────────────────────┬─────────────────────────────────┤
+│ [ NAVEGACIÓN ]                  │ [ ACCIONES Y EDICIÓN ]          │
+│  h/j/k/l : ← ↓ ↑ →              │  i / a   : Insertar / Añadir    │
+│  w / b   : Palabra sig / ant    │  I / A   : Inicio / Fin línea   │
+│  0 / $   : Inicio / Fin línea   │  o / O   : Línea abajo/arriba   │
+│  gg / G  : Inicio / Fin arch.   │  dd / yy : Cortar / Copiar lin  │
+│  {N}G    : Ir a línea {N}       │  p / P   : Pegar tras / antes   │
+│  %       : Salta a pareja ()[]  │  u / C-r : Deshacer / Rehacer   │
+│  f{c}    : Salta a caracter {c} │  .       : Repetir acción       │
+├─────────────────────────────────┼─────────────────────────────────┤
+│ [ OBJETOS DE TEXTO ]            │ [ VISUAL Y BLOQUE ]             │
+│  ci"     : Cambia dentro ""     │  v       : Selección caracter   │
+│  ci( / { : Cambia dentro ()/{}  │  V       : Selección de línea   │
+│  cit     : Cambia dentro tag    │  Ctrl+v  : Bloque columnar      │
+│  diw     : Borra palabra        │  Shift+I : Escribir en bloque   │
+│  yap     : Copia párrafo        │  > / <   : Sangría / Indentar   │
+│  c$ / dG : Cambia/Borra a fin   │  "+y     : Copiar al portapap.  │
+├─────────────────────────────────┼─────────────────────────────────┤
+│ [ BÚSQUEDA Y SUSTITUCIÓN ]      │ [ COMANDOS Y VENTANAS ]         │
+│  /{pat}  : Buscar patrón        │  :w / :q : Guardar / Salir      │
+│  n / N   : Siguiente / Ant.     │  :wq/:q! : Salir ok / forzado   │
+│  *       : Busca pal. cursor    │  :sp/:vsp: Split horiz/vert     │
+│  :%s/a/b/g  : Reemplazar todo   │  C-w dir : Moverse de split     │
+│  :%s/a/b/gc : Reemplazo p/paso  │  :e {f}  : Abrir archivo        │
+└─────────────────────────────────┴─────────────────────────────────┘
 ```
