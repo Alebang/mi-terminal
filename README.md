@@ -56,6 +56,7 @@ python3 setup_terminal_gcloud.py
 | **`setup_terminal_gcloud.py`** | Instalador exclusivo para servidores Debian 13 en la nube de Google Cloud (con alias `fd`, FZF completion y telemetría orbital). |
 | **`assets/lofi_city_skyline.gif`** | Fondo animado original que el instalador despliega automáticamente en Windows Terminal. |
 | **`manual_referencia_super_terminal_v3.md`** | **[Manual Completo de Referencia](./manual_referencia_super_terminal_v3.md)** con todos los atajos, comandos y utilidades. |
+| **`manual_controles_vim.md`** | **[Guía de Controles Vim](./manual_controles_vim.md)**: manual exhaustivo de atajos, gramática modal, text objects, splits y cheat sheet. |
 
 ---
 
