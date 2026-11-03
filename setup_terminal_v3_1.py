@@ -345,6 +345,7 @@ alias clock-purple='tty-clock -c -C 5 -B -s -b || true'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
+alias mnt='cd /mnt'
 
 # Atajos de Git enriquecidos
 alias gst='git status -sb'
@@ -636,6 +637,11 @@ fi
 unset _bat_cmd
 if command -v eza >/dev/null 2>&1; then
     export FZF_ALT_C_OPTS="--preview 'eza --tree --icons -L 2 {} 2>/dev/null' --preview-window=right:50%"
+fi
+
+# Iniciar por defecto en /mnt si la sesion arranca en $HOME (acceso directo a discos Windows)
+if [ "$PWD" = "$HOME" ]; then
+    cd /mnt 2>/dev/null || true
 fi
 
 [[ ${BLE_VERSION-} ]] && ble-attach || true
@@ -1083,6 +1089,7 @@ def configure_windows_terminal():
                     p["bellStyle"] = ["audible", "taskbar"]
                     p["opacity"] = 100
                     p["useAcrylic"] = False
+                    p["startingDirectory"] = "//wsl.localhost/Ubuntu/mnt"
                     if os.path.exists(dest_gif):
                         p["backgroundImage"] = dest_gif.replace("\\", "/")
                         p["backgroundImageOpacity"] = 0.25

@@ -171,6 +171,9 @@ Olvídate de escribir rutas largas como `cd /mnt/e/Archivos/Mi\ terminal`.
   * `..` $\rightarrow$ Sube 1 nivel (`cd ..`)
   * `...` $\rightarrow$ Sube 2 niveles (`cd ../..`)
   * `....` $\rightarrow$ Sube 3 niveles (`cd ../../..`)
+  * `mnt` $\rightarrow$ Salto directo a la raíz de discos de Windows (`cd /mnt`)
+* **Directorio por defecto:**
+  * Al iniciar sesión o abrir una pestaña nueva, te sitúa directamente en `/mnt` para acceder al 100% de tus discos Windows (`c/`, `d/`, `e/`).
 
 ---
 
