@@ -278,7 +278,8 @@ fi
 
 # Alias inteligentes
 alias ls='eza --icons --group-directories-first'
-alias ll='eza -la --icons --git --group-directories-first'
+alias ll='eza -la --icons --group-directories-first'
+alias llg='eza -la --icons --git --group-directories-first'
 alias tree='eza --tree --icons'
 if command -v batcat >/dev/null 2>&1; then
     alias cat='batcat'
