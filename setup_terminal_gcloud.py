@@ -521,7 +521,38 @@ if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
 fi
 
-# FZF Keybindings y Completion
+# FZF Cyberpunk Theme & Keybindings Cloud
+export FZF_DEFAULT_OPTS="--height 50% --layout=reverse --border --color=bg+:#1a102f,bg:#0d0a1a,spinner:#00ff9f,hl:#ff0055,fg:#e0f7fa,header:#00f0ff,info:#ffe600,pointer:#00ff9f,marker:#00ff9f,fg+:#ffffff,prompt:#00f0ff,hl+:#ff0055"
+_fd_cmd=""
+if command -v fdfind >/dev/null 2>&1; then
+    _fd_cmd="fdfind"
+elif command -v fd >/dev/null 2>&1; then
+    _fd_cmd="fd"
+fi
+if [ -n "$_fd_cmd" ]; then
+    _fzf_excludes="--exclude .git --exclude node_modules --exclude .cache"
+    export FZF_DEFAULT_COMMAND="$_fd_cmd --type f --strip-cwd-prefix --hidden $_fzf_excludes"
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND="$_fd_cmd --type d --strip-cwd-prefix --hidden $_fzf_excludes"
+    unset _fzf_excludes
+fi
+unset _fd_cmd
+
+# Previsualizacion en vivo con batcat/bat (archivos) y eza (directorios)
+_bat_cmd=""
+if command -v batcat >/dev/null 2>&1; then
+    _bat_cmd="batcat"
+elif command -v bat >/dev/null 2>&1; then
+    _bat_cmd="bat"
+fi
+if [ -n "$_bat_cmd" ]; then
+    export FZF_CTRL_T_OPTS="--exact --preview '$_bat_cmd --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}' --preview-window=right:60%:wrap"
+fi
+unset _bat_cmd
+if command -v eza >/dev/null 2>&1; then
+    export FZF_ALT_C_OPTS="--exact --preview 'eza --tree --icons -L 2 {} 2>/dev/null' --preview-window=right:50%"
+fi
+
 if [ -f /usr/share/doc/fzf/examples/key-bindings.bash ]; then
     source /usr/share/doc/fzf/examples/key-bindings.bash
 fi

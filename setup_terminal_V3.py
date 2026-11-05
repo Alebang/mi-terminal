@@ -564,9 +564,11 @@ elif command -v fd >/dev/null 2>&1; then
     _fd_cmd="fd"
 fi
 if [ -n "$_fd_cmd" ]; then
-    export FZF_DEFAULT_COMMAND="$_fd_cmd --type f --strip-cwd-prefix --hidden --follow --exclude .git"
+    _fzf_excludes="--exclude .git --exclude node_modules --exclude AppData --exclude 'Datos de programa' --exclude .cache"
+    export FZF_DEFAULT_COMMAND="$_fd_cmd --type f --strip-cwd-prefix --hidden $_fzf_excludes"
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_ALT_C_COMMAND="$_fd_cmd --type d --strip-cwd-prefix --hidden --follow --exclude .git"
+    export FZF_ALT_C_COMMAND="$_fd_cmd --type d --strip-cwd-prefix --hidden $_fzf_excludes"
+    unset _fzf_excludes
 fi
 unset _fd_cmd
 
@@ -578,11 +580,11 @@ elif command -v bat >/dev/null 2>&1; then
     _bat_cmd="bat"
 fi
 if [ -n "$_bat_cmd" ]; then
-    export FZF_CTRL_T_OPTS="--preview '$_bat_cmd --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}' --preview-window=right:60%:wrap"
+    export FZF_CTRL_T_OPTS="--exact --preview '$_bat_cmd --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}' --preview-window=right:60%:wrap"
 fi
 unset _bat_cmd
 if command -v eza >/dev/null 2>&1; then
-    export FZF_ALT_C_OPTS="--preview 'eza --tree --icons -L 2 {} 2>/dev/null' --preview-window=right:50%"
+    export FZF_ALT_C_OPTS="--exact --preview 'eza --tree --icons -L 2 {} 2>/dev/null' --preview-window=right:50%"
 fi
 
 # Iniciar por defecto en /mnt si la sesion arranca en $HOME (acceso directo a discos Windows)
