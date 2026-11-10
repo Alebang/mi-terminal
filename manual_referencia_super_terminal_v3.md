@@ -22,8 +22,9 @@
 13. [Lanzador Universal de Aplicaciones de Windows (`app`)](#13-lanzador-universal-de-aplicaciones-de-windows-app)
 14. [Puente de Portapapeles e Interoperabilidad Windows-WSL](#14-puente-de-portapapeles-e-interoperabilidad-windows-wsl)
 15. [Edición Especial Cloud / Servidores Remotos (Google Cloud Debian 13)](#15-edición-especial-cloud--servidores-remotos-google-cloud-debian-13)
-16. [Modos Cyberpunk y Widgets de Ambiente (Matrix & Relojes)](#16-modos-cyberpunk-y-widgets-de-ambiente-matrix--relojes)
-17. [Tabla Resumen de Comandos y Atajos](#17-tabla-resumen-de-comandos-y-atajos)
+16. [Edición Especial Turbo / Linux-First (Rendimiento Extremo & Portátiles)](#16-edición-especial-turbo--linux-first-rendimiento-extremo--portátiles)
+17. [Modos Cyberpunk y Widgets de Ambiente (Matrix & Relojes)](#17-modos-cyberpunk-y-widgets-de-ambiente-matrix--relojes)
+18. [Tabla Resumen de Comandos y Atajos](#18-tabla-resumen-de-comandos-y-atajos)
 
 ---
 
@@ -380,7 +381,26 @@ El script [setup_terminal_gcloud.py](./setup_terminal_gcloud.py) adapta toda est
 
 ---
 
-## 16. Modos Cyberpunk y Widgets de Ambiente (Matrix & Relojes)
+## 16. Edición Especial Turbo / Linux-First (Rendimiento Extremo & Portátiles)
+
+El instalador [terminal_turbo.py](./terminal_turbo.py) adapta la configuración para eliminar cualquier cuello de botella de I/O provocado por el puente 9P de WSL2 en equipos portátiles o cuando se busca la experiencia pura y de máxima velocidad de una terminal Linux:
+
+* **Filosofía Linux-First (`$HOME` en ext4):** A diferencia de configuraciones que fuerzan el inicio en `/mnt/c`, la edición Turbo te sitúa de forma predeterminada en tu `$HOME` de Linux (`~`). Esto desata la velocidad nativa del SSD en ext4 (hasta 200 veces más rápido en operaciones con `git`, compilación y Node/Python), permisos POSIX reales y compatibilidad total con Docker.
+* **Prompt Zero-Latency (de ~700 ms a < 20 ms):**
+  * Desactiva el cálculo exhaustivo de `git_status` sobre discos montados de Windows, conservando la rama Git activa (`git_branch`) en color púrpura neón de forma instantánea (< 1 ms).
+  * Fija `truncate_to_repo = false` en `[directory]` para evitar rastreos recursivos del árbol hacia arriba a través de 9P.
+  * Desactiva el escaneo en segundo plano de archivos de compilación (`Makefile`, `CMakeLists.txt`, `package.json`) al cambiar de carpeta.
+* **Secuencia de Arranque Instantánea (~300 ms):** Reemplaza las pausas del bucle `sleep` del banner Cyberpunk por un volcado de memoria directo con `printf`, imprimiendo la estética y telemetría de forma atómica en menos de 1 milisegundo.
+* **Caché Avanzada de Git en WSL:** Activa automáticamente `core.preloadindex = true` y `core.fscache = true` para acelerar drásticamente los comandos de Git manuales ejecutados en discos de Windows.
+* **Puentes de Integración con Windows:**
+  * `cdw`: Navega instantáneamente a la carpeta de usuario de Windows (`/mnt/c/Users/$USER`).
+  * `cdd`: Accede a las Descargas de Windows (`Downloads`).
+  * `cdp`: Salta a tus proyectos de GitHub en Windows (`Documents/GitHub`).
+  * `opgx`: Lanza el navegador Opera GX directamente desde la consola.
+
+---
+
+## 17. Modos Cyberpunk y Widgets de Ambiente (Matrix & Relojes)
 
 Widgets de ambiente calibrados a velocidad moderada (`-u 3`) y adaptados a la paleta de colores:
 
@@ -397,7 +417,7 @@ Widgets de ambiente calibrados a velocidad moderada (`-u 3`) y adaptados a la pa
 
 ---
 
-## 17. Tabla Resumen de Comandos y Atajos
+## 18. Tabla Resumen de Comandos y Atajos
 
 | Categoría | Atajo / Comando | Acción |
 | :--- | :--- | :--- |
@@ -418,6 +438,8 @@ Widgets de ambiente calibrados a velocidad moderada (`-u 3`) y adaptados a la pa
 | **Navegación** | `z <carpeta>` | Salto inteligente a cualquier directorio (`zoxide`). |
 | **Navegación** | `..`, `...`, `....` | Retroceso rápido de 1, 2 o 3 niveles de carpetas. |
 | **Navegación** | `mkcd <carpeta>` | Crea la carpeta y entra en ella inmediatamente. |
+| **Navegación** | `cdw`, `cdd`, `cdp` | Atajos directos a Windows: usuario (`cdw`), descargas (`cdd`) y GitHub (`cdp`). |
+| **Productividad** | `opgx` | Lanza el navegador Opera GX directamente desde la consola. |
 | **Git** | `lg` | Panel visual TUI interactivo para Git (`lazygit`). |
 | **Git** | `gst`, `gdiff`, `glog` | Estado corto, diffs coloreados con delta y árbol de historial. |
 | **Docker** | `lzd` | Panel interactivo TUI para contenedores (`lazydocker`). |

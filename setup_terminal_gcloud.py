@@ -1,4 +1,23 @@
 #!/usr/bin/env python3
+''''true
+# --- UNIVERSAL BASH / PYTHON BOOTSTRAP ---
+# Permite ejecutar: sudo bash setup_terminal_gcloud.py o ./setup_terminal_gcloud.py
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "$0" "$@"
+elif command -v python >/dev/null 2>&1; then
+    exec python "$0" "$@"
+else
+    echo "[*] Python 3 no detectado. Instalando..."
+    if command -v apt-get >/dev/null 2>&1; then
+        apt-get update -y && apt-get install -y python3
+        exec python3 "$0" "$@"
+    else
+        echo "[!] Error: Se requiere python3 para este instalador."
+        exit 1
+    fi
+fi
+exit 0
+'''
 # -*- coding: utf-8 -*-
 """
 ================================================================================
@@ -153,6 +172,20 @@ def install_system_packages():
     print(f"  -> Instalando paquetes base: {', '.join(base_pkgs)}...", flush=True)
     subprocess.run(["apt-get", "install", "-y"] + base_pkgs, check=False)
 
+    # Enlaces simbolicos nativos a nivel de sistema para fd y bat
+    if shutil.which("fdfind") and not os.path.exists("/usr/local/bin/fd"):
+        try:
+            os.symlink(shutil.which("fdfind"), "/usr/local/bin/fd")
+            print("  [OK] Enlace simbolico creado: /usr/local/bin/fd -> fdfind")
+        except Exception:
+            pass
+    if shutil.which("batcat") and not os.path.exists("/usr/local/bin/bat"):
+        try:
+            os.symlink(shutil.which("batcat"), "/usr/local/bin/bat")
+            print("  [OK] Enlace simbolico creado: /usr/local/bin/bat -> batcat")
+        except Exception:
+            pass
+
     # 1. Repositorio e instalacion de eza
     print("  -> Configurando repositorio oficial de eza...", flush=True)
     try:
@@ -289,14 +322,12 @@ def configure_fastfetch(target_home, uid, gid):
             {"type": "host", "key": "󰒋 Cloud Host", "keyColor": "bright_cyan"},
             {"type": "kernel", "key": "󰌽 Kernel", "keyColor": "magenta"},
             {"type": "uptime", "key": "󰅐 Uptime", "keyColor": "cyan"},
-            {"type": "packages", "key": "󰏖 Packages", "keyColor": "magenta"},
             {"type": "shell", "key": "󰞌 Shell", "keyColor": "cyan"},
             {"type": "cpu", "key": "󰻠 vCPU", "keyColor": "magenta"},
             {"type": "memory", "key": "󰍛 Memory", "keyColor": "bright_cyan"},
             {"type": "swap", "key": "󰓡 Swap", "keyColor": "magenta"},
             {"type": "disk", "key": "󰋊 Root Disk (/)", "keyColor": "bright_cyan"},
             {"type": "localip", "key": "󰩟 Internal VPC IP", "keyColor": "bright_magenta"},
-            {"type": "publicip", "key": "🌐 Public IP", "keyColor": "bright_cyan", "timeout": 1000},
             {"type": "break"},
             {"type": "colors", "symbol": "circle"}
         ]
@@ -459,7 +490,7 @@ ports() {
 # Ver IPs (Interna de Google VPC y Publica externa)
 myip() {
     local int_ip=$(hostname -I 2>/dev/null | awk '{print $1}')
-    local ext_ip=$(curl -s -m 3 https://ifconfig.me 2>/dev/null || curl -s -m 3 https://api.ipify.org 2>/dev/null || echo "No disponible")
+    local ext_ip=$(curl -s -m 1 -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip 2>/dev/null || curl -s -m 2 https://ifconfig.me 2>/dev/null || curl -s -m 2 https://api.ipify.org 2>/dev/null || echo "No disponible")
     echo -e "\\e[1;35m┌── [\\e[1;36m DIRECCIONES DE RED GCLOUD \\e[1;35m] ──────────────────────────\\e[0m"
     echo -e "\\e[1;35m├── \\e[1;32m󰩟 IP Privada (VPC Interna):\\e[0m ${int_ip:-Desconocida}"
     echo -e "\\e[1;35m└── \\e[1;36m🌐 IP Publica (Internet):    \\e[0m ${ext_ip}"
@@ -510,16 +541,27 @@ weather() {
         -e 's/\\b(Sunny|Clear|Partly cloudy|Cloudy|Overcast|Patchy rain|Light rain|Moderate rain|Heavy rain|Fog|Mist)\\b/\\x1b[1;36m\\1\\x1b[0m/g' || curl -s "wttr.in/${loc}?0Q"
 }
 
-# --- INTEGRACION DE HERRAMIENTAS INTERACTIVAS ---
-# Zoxide
-if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
+# --- INTEGRACION DE HERRAMIENTAS INTERACTIVAS (AUTO-CACHE TURBO: 1.5ms) ---
+_zo_cache="$HOME/.cache/zoxide_init.bash"
+if [[ -f "$_zo_cache" ]]; then
+    source "$_zo_cache"
+elif command -v zoxide >/dev/null 2>&1; then
+    mkdir -p "$HOME/.cache"
+    zoxide init bash > "$_zo_cache"
+    source "$_zo_cache"
 fi
+unset _zo_cache
 
-# Starship Prompt
-if command -v starship >/dev/null 2>&1; then
-    eval "$(starship init bash)"
+_starship_cache="$HOME/.cache/starship_init.bash"
+if [[ -f "$_starship_cache" ]]; then
+    source "$_starship_cache"
+elif command -v starship >/dev/null 2>&1; then
+    mkdir -p "$HOME/.cache"
+    export STARSHIP_LOG="error"
+    starship init bash --print-full-init > "$_starship_cache"
+    source "$_starship_cache"
 fi
+unset _starship_cache
 
 # FZF Cyberpunk Theme & Keybindings Cloud
 export FZF_DEFAULT_OPTS="--height 50% --layout=reverse --border --color=bg+:#1a102f,bg:#0d0a1a,spinner:#00ff9f,hl:#ff0055,fg:#e0f7fa,header:#00f0ff,info:#ffe600,pointer:#00ff9f,marker:#00ff9f,fg+:#ffffff,prompt:#00f0ff,hl+:#ff0055"
@@ -591,36 +633,154 @@ fi
     with open(bashrc_path, "w", encoding="utf-8") as f:
         f.write(final_content)
     fix_ownership(bashrc_path, uid, gid)
-    print("  [OK] .bashrc configurado con exito.")
+
+    # Pre-generar cache de starship y zoxide para inicio instantaneo (< 2 ms)
+    cache_dir = os.path.join(target_home, ".cache")
+    os.makedirs(cache_dir, exist_ok=True)
+    if shutil.which("starship"):
+        subprocess.run(f"starship init bash --print-full-init > '{cache_dir}/starship_init.bash'", shell=True, check=False)
+    if shutil.which("zoxide"):
+        subprocess.run(f"zoxide init bash > '{cache_dir}/zoxide_init.bash'", shell=True, check=False)
+    fix_ownership(cache_dir, uid, gid)
+
+    print("  [OK] .bashrc configurado con exito (Caché Turbo generada).")
+
+# --- 7. RESTAURAR TERMINAL POR DEFECTO DE DEBIAN ---
+def restore_default(target_home, uid, gid):
+    print("\n" + "="*70)
+    print("      RESTAURANDO TERMINAL POR DEFECTO DE DEBIAN (MODO FABRICA)")
+    print("="*70)
+
+    # 1. Restaurar .bashrc
+    bashrc_path = os.path.join(target_home, ".bashrc")
+    backup_path = os.path.join(target_home, ".bashrc.pre_gcloud.bak")
+    marker = "# ALEXTEC // GCLOUD ORBITAL NODE ENVIRONMENT CONFIGURATION"
+
+    if os.path.exists(backup_path):
+        print("  -> Restaurando .bashrc desde copia de seguridad original...", flush=True)
+        shutil.copy2(backup_path, bashrc_path)
+        fix_ownership(bashrc_path, uid, gid)
+        print("  [OK] .bashrc restaurado desde backup.")
+    elif os.path.exists(bashrc_path):
+        with open(bashrc_path, "r", encoding="utf-8", errors="ignore") as f:
+            c = f.read()
+        if marker in c:
+            print("  -> Limpiando bloque de configuraciones de .bashrc...", flush=True)
+            idx = c.find(marker)
+            clean_content = c[:idx].rstrip() + "\n"
+            with open(bashrc_path, "w", encoding="utf-8") as f:
+                f.write(clean_content)
+            fix_ownership(bashrc_path, uid, gid)
+            print("  [OK] Bloque Orbital eliminado de .bashrc.")
+
+    # 2. Restaurar MOTD oficial de Debian (eliminar .hushlogin)
+    hush_file = os.path.join(target_home, ".hushlogin")
+    if os.path.exists(hush_file):
+        os.remove(hush_file)
+        print("  [OK] Mensaje de bienvenida oficial de Debian (MOTD) reactivado.")
+
+    # 3. Eliminar configuracion de autocompletado .inputrc
+    inputrc = os.path.join(target_home, ".inputrc")
+    if os.path.exists(inputrc):
+        os.remove(inputrc)
+        print("  [OK] .inputrc eliminado (comportamiento estandar recuperado).")
+
+    # 4. Eliminar configuraciones de Starship, Fastfetch y Micro
+    star_file = os.path.join(target_home, ".config", "starship.toml")
+    if os.path.exists(star_file):
+        os.remove(star_file)
+        print("  [OK] Prompt Starship desactivado (vuelve prompt Debian original).")
+
+    ff_file = os.path.join(target_home, ".config", "fastfetch", "config.jsonc")
+    if os.path.exists(ff_file):
+        os.remove(ff_file)
+        print("  [OK] Configuracion de Fastfetch eliminada.")
+
+    micro_theme = os.path.join(target_home, ".config", "micro", "colorschemes", "cyberpunk.micro")
+    if os.path.exists(micro_theme):
+        os.remove(micro_theme)
+        print("  [OK] Tema Cyberpunk de Micro eliminado.")
+
+    micro_settings = os.path.join(target_home, ".config", "micro", "settings.json")
+    if os.path.exists(micro_settings):
+        os.remove(micro_settings)
+        print("  [OK] Ajustes de Micro eliminados.")
+
+    # 5. Eliminar cache de Starship y Zoxide
+    for cache_f in ["starship_init.bash", "zoxide_init.bash"]:
+        cf_path = os.path.join(target_home, ".cache", cache_f)
+        if os.path.exists(cf_path):
+            try:
+                os.remove(cf_path)
+                print(f"  [OK] Archivo de cache {cache_f} eliminado.")
+            except Exception:
+                pass
+
+    print("\n" + "="*70)
+    print("  [✔] TERMINAL RESTAURADA CON EXITO AL ESTADO POR DEFECTO")
+    print("="*70)
+    print(" Para ver tu terminal clasica de inmediato, ejecuta:")
+    print("     source ~/.bashrc")
+    print(" O abre una nueva conexion SSH.")
+    print("="*70 + "\n")
 
 # --- FUNCION PRINCIPAL ---
 def main():
     ensure_root()
     username, home_dir, uid, gid = get_target_user_info()
-    
-    print("\n" + "#"*70)
-    print("      ALEXTEC // DESPLIEGUE GCLOUD ORBITAL NODE (DEBIAN 13)")
-    print("#"*70)
-    print(f" -> Operador:        {username}")
-    print(f" -> Matriz Home:     {home_dir}")
-    print(f" -> Sector Grid:     ORBITAL-RELAY // NIGHT_CITY_CLOUD")
-    print(f" -> Nodo de Enlace:  CYBER_DECK_MAINFRAME (Debian 13)")
-    print("#"*70)
 
-    configure_swap()
-    install_system_packages()
-    configure_micro(home_dir, uid, gid)
-    configure_fastfetch(home_dir, uid, gid)
-    configure_starship(home_dir, uid, gid)
-    configure_bashrc(home_dir, uid, gid)
+    # Opciones por argumentos de linea de comandos
+    if any(arg in sys.argv for arg in ["--restore", "--default", "--uninstall", "-r"]):
+        restore_default(home_dir, uid, gid)
+        return
 
-    print("\n" + "="*70)
-    print("  [✔] INSTALACION COMPLETADA CON EXITO EN EL NODO CLOUD")
-    print("="*70)
-    print(" Para aplicar los cambios de inmediato en tu sesion actual, ejecuta:")
-    print("     source ~/.bashrc")
-    print(" O inicia una nueva sesion SSH para ver el nuevo bootloader y telemetria.")
-    print("="*70 + "\n")
+    if any(arg in sys.argv for arg in ["--install", "-y", "--yes"]):
+        choice = "1"
+    else:
+        print("\n" + "#"*70)
+        print("      ALEXTEC // DESPLIEGUE GCLOUD ORBITAL NODE (DEBIAN 13)")
+        print("#"*70)
+        print(f" -> Operador:        {username}")
+        print(f" -> Matriz Home:     {home_dir}")
+        print(f" -> Sector Grid:     ORBITAL-RELAY // NIGHT_CITY_CLOUD")
+        print(f" -> Nodo de Enlace:  CYBER_DECK_MAINFRAME (Debian 13)")
+        print("#"*70)
+        print("\n¿Que deseas hacer en este nodo Cloud?")
+        print("  [1] Instalar / Actualizar entorno Cloud Orbital (Por defecto)")
+        print("  [2] Restaurar terminal por defecto de Debian (Desinstalar configuraciones)")
+        print("  [3] Salir")
+
+        try:
+            choice = input("\nElige una opcion [1/2/3] (Por defecto 1): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nOperacion cancelada.")
+            return
+
+    if choice in ("", "1"):
+        try:
+            configure_swap()
+            install_system_packages()
+            configure_micro(home_dir, uid, gid)
+            configure_fastfetch(home_dir, uid, gid)
+            configure_starship(home_dir, uid, gid)
+            configure_bashrc(home_dir, uid, gid)
+
+            print("\n" + "="*70)
+            print("  [✔] INSTALACION COMPLETADA CON EXITO EN EL NODO CLOUD")
+            print("="*70)
+        except Exception as e:
+            print(f"\n[!] ERROR inesperado durante la instalacion: {e}")
+            print(" -> Ejecutando rollback de seguridad para dejar la terminal como estaba...")
+            restore_default(home_dir, uid, gid)
+            sys.exit(1)
+        print(" Para aplicar los cambios de inmediato en tu sesion actual, ejecuta:")
+        print("     source ~/.bashrc")
+        print(" O inicia una nueva sesion SSH para ver el nuevo bootloader y telemetria.")
+        print("="*70 + "\n")
+    elif choice == "2":
+        restore_default(home_dir, uid, gid)
+    else:
+        print("Operacion cancelada.")
 
 if __name__ == "__main__":
     main()

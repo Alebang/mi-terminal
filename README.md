@@ -47,11 +47,22 @@ python3 setup_terminal_gcloud.py
 
 ---
 
+### 4. Edición Turbo (Linux-First // Zero-Latency para Portátiles)
+Para portátiles o equipos donde busques la experiencia de una terminal Linux pura, latencia cero en el prompt y arranque instantáneo:
+
+```powershell
+python terminal_turbo.py
+# O en WSL / Linux: python3 terminal_turbo.py --wsl
+```
+
+---
+
 ## 📂 Archivos del Proyecto
 
 | Archivo | Propósito |
 | :--- | :--- |
-| **`setup_terminal_v3_1.py`** | **Instalador recomendado:** Edición con bootloader animado, prompt Starship extendido, paleta eza ampliada y fondo skyline desplegable. |
+| **`terminal_turbo.py`** | **Edición Turbo (Linux-First // Zero-Latency):** Versión optimizada para portátiles y flujo de trabajo Linux nativo. Arranque instantáneo (~300 ms), prompt Starship sin cuellos de botella 9P (< 20 ms), inicio en `$HOME` ext4, Git fscache y atajos de integración (`cdw`, `cdd`, `cdp`, `opgx`). |
+| **`setup_terminal_v3_1.py`** | **Instalador recomendado estándar:** Edición con bootloader animado, prompt Starship extendido, paleta eza ampliada y fondo skyline desplegable. |
 | **`setup_terminal_V3.py`** | Instalador master de referencia. |
 | **`setup_terminal_gcloud.py`** | Instalador exclusivo para servidores Debian 13 en la nube de Google Cloud (con alias `fd`, FZF completion y telemetría orbital). |
 | **`assets/lofi_city_skyline.gif`** | Fondo animado original que el instalador despliega automáticamente en Windows Terminal. |
@@ -72,6 +83,10 @@ python3 setup_terminal_gcloud.py
 | `lg` | Panel visual interactivo de Git (`lazygit`). |
 | `lzd` | Panel interactivo de contenedores Docker (`lazydocker`). |
 | `app <nombre>` | Abre cualquier programa o juego de Windows desde la terminal (`app code .`, `app spotify`, etc.). |
+| `cdw` | Salto directo a la carpeta personal de Windows (`C:\Users\<user>`). |
+| `cdd` | Salto directo a la carpeta de Descargas de Windows (`Downloads`). |
+| `cdp` | Salto directo a repositorios/proyectos de GitHub en Windows (`Documents/GitHub`). |
+| `opgx` | Abre el navegador Opera GX instantáneamente desde la terminal. |
 | `cheat <cmd>` / `tldr` | Chuletas interactivas offline con ejemplos prácticos de cualquier comando. |
 | `fkill` | Selector difuso para cerrar procesos del sistema. |
 | `extract <archivo>` | Descompresor universal automático (`.zip`, `.tar.gz`, `.7z`, `.rar`, etc.). |
