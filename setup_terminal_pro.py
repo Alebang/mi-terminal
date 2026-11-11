@@ -748,6 +748,52 @@ elif command -v bat >/dev/null 2>&1; then
     export FZF_CTRL_T_OPTS="--exact --preview 'bat --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}' --preview-window=right:60%:wrap"
 fi
 
+# 8a. PORTAPAPELES, OPEN Y VISOR MARKDOWN
+# copy / pbcopy : copia stdin o un archivo al portapapeles (UTF-8 correcto en Windows)
+# paste / pbpaste : pega el portapapeles en la salida
+if command -v clip.exe >/dev/null 2>&1; then
+    copy() {
+        # ASCII puro: clip.exe directo (rapido). Con tildes/UTF-8: PowerShell con entrada UTF-8.
+        local _t; _t=$(mktemp)
+        if [ $# -gt 0 ]; then cat -- "$@" > "$_t"; else cat > "$_t"; fi
+        if LC_ALL=C grep -q '[^[:print:][:space:]]' "$_t"; then
+            powershell.exe -NoProfile -Command '[Console]::InputEncoding=[Text.Encoding]::UTF8; [string]::Join("`n",@($input)) | Set-Clipboard' < "$_t"
+        else
+            clip.exe < "$_t"
+        fi
+        rm -f "$_t"
+    }
+    paste() { powershell.exe -NoProfile -Command "Get-Clipboard -Raw" 2>/dev/null | tr -d '\\r'; }
+elif command -v wl-copy >/dev/null 2>&1; then
+    copy() { if [ $# -gt 0 ]; then cat -- "$@" | wl-copy; else wl-copy; fi; }
+    paste() { wl-paste; }
+elif command -v xclip >/dev/null 2>&1; then
+    copy() { if [ $# -gt 0 ]; then cat -- "$@" | xclip -selection clipboard; else xclip -selection clipboard; fi; }
+    paste() { xclip -selection clipboard -o; }
+fi
+if declare -F copy >/dev/null 2>&1; then
+    alias pbcopy='copy'
+    alias pbpaste='paste'
+    alias cpwd='pwd | tr -d "\\n" | copy'   # copia la ruta actual
+fi
+
+# open : abre archivo/carpeta con el programa predeterminado de Windows (o Linux)
+open() {
+    local target="${1:-.}"
+    if command -v explorer.exe >/dev/null 2>&1 && command -v wslpath >/dev/null 2>&1; then
+        if [ -d "$target" ]; then
+            ( cd "$target" && explorer.exe . ) 2>/dev/null || true
+        else
+            cmd.exe /c start "" "$(wslpath -w "$target")" 2>/dev/null || true
+        fi
+    elif command -v xdg-open >/dev/null 2>&1; then
+        xdg-open "$target" >/dev/null 2>&1
+    fi
+}
+
+# md : visor de Markdown en el terminal (glow). Uso: md README.md
+alias md='glow -p'
+
 # 8b. WEATHER, CLOCK Y MATRIX (colores Clay Slate: usan la paleta ANSI del terminal)
 alias matrix='cmatrix -b -C yellow -u 7'
 alias matrix-fig='cmatrix -b -C magenta -u 7'
@@ -1144,7 +1190,7 @@ class LinuxEnvironmentManager:
             missing.append("bat")
         if not has_fd:
             missing.append("fd-find")
-        extra = [t for t in ("eza", "starship", "fastfetch") if not shutil.which(t)]
+        extra = [t for t in ("eza", "starship", "fastfetch", "glow") if not shutil.which(t)]
 
         if not missing and not extra:
             print("  [OK] Todos los paquetes esenciales ya estan instalados.", flush=True)
@@ -1192,6 +1238,15 @@ class LinuxEnvironmentManager:
             )
             if subprocess.run(root + ["bash", "-c", ff_script], check=False, env=env).returncode != 0:
                 failed.append("fastfetch")
+        if "glow" in extra and subprocess.run(root + ["apt-get", "install", "-y", "glow"], check=False, env=env).returncode != 0:
+            glow_script = (
+                "set -e; mkdir -p /etc/apt/keyrings; "
+                "curl -fsSL https://repo.charm.sh/apt/gpg.key | gpg --dearmor --yes -o /etc/apt/keyrings/charm.gpg; "
+                "echo 'deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *' > /etc/apt/sources.list.d/charm.list; "
+                "apt-get update -y; apt-get install -y glow"
+            )
+            if subprocess.run(root + ["bash", "-c", glow_script], check=False, env=env).returncode != 0:
+                failed.append("glow")
         if "starship" in extra:
             st_script = "curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b /usr/local/bin"
             if subprocess.run(root + ["bash", "-c", st_script], check=False, env=env).returncode != 0:

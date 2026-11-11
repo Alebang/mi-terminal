@@ -92,6 +92,7 @@ Cada archivo en `/mnt/c` y `/mnt/e` tiene su propio color e icono, en lugar de v
 | `git status` | `gst` / `lg` | `gst` para vista compacta; `lg` para abrir la TUI interactiva de **LazyGit**. |
 | `nano` | `micro` | Editor de consola moderno con ratón, pestañas y atajos universales (`Ctrl+S`, `Ctrl+Q`). |
 | `vim` | `vim` | Editor profesional con Clay Slate, TrueColor y resaltado Python completo. |
+| `cat README.md` | `md README.md` | **Glow**: visor de Markdown renderizado en el terminal (alias de `glow -p`). Se instala automáticamente. |
 
 ### Atajos de navegación hacia Windows
 
@@ -103,6 +104,16 @@ Cada archivo en `/mnt/c` y `/mnt/e` tiene su propio color e icono, en lugar de v
 | `cdev` / `cdw_ext4` | Espacio de trabajo nativo en Linux (`~/dev`), mucho más rápido para compilar. |
 | `mnt` | Raíz de los discos de Windows (`/mnt`). |
 | `opgx` | Abre Opera GX desde la terminal. |
+
+### Portapapeles y apertura de archivos
+
+| Comando | Acción |
+| :--- | :--- |
+| `comando \| copy` | Copia la salida al portapapeles de Windows (`cat ~/.ssh/id_rsa.pub \| copy`). Respeta tildes y `ñ`. |
+| `copy archivo.txt` | Copia el contenido de un archivo. `pbcopy` es un alias equivalente. |
+| `paste` | Escribe el contenido del portapapeles en la salida (`paste > nota.txt`). Alias: `pbpaste`. |
+| `cpwd` | Copia al portapapeles la ruta de la carpeta actual. |
+| `open [ruta]` | Abre una carpeta en el Explorador de Windows o un archivo con su programa predeterminado. Sin argumento abre la carpeta actual. |
 
 ---
 
@@ -141,7 +152,7 @@ python3 setup_terminal_pro.py --dry-run   # Simulación: muestra qué haría sin
 ```
 
 * Se puede ejecutar todas las veces que haga falta: el bloque del `.bashrc` se reemplaza (no se duplica) y todo lo que añadas tú **después** del bloque se conserva.
-* Si faltan herramientas (`eza`, `starship`, `fastfetch`, `ble.sh`, `tty-clock`, `cmatrix`…), el instalador las instala. Desde Windows lo hace como root dentro de WSL, sin pedir contraseña.
+* Si faltan herramientas (`eza`, `starship`, `fastfetch`, `glow`, `ble.sh`, `tty-clock`, `cmatrix`…), el instalador las instala. Desde Windows lo hace como root dentro de WSL, sin pedir contraseña.
 * La distro de WSL (Ubuntu, Ubuntu-24.04…) y la ruta del script se detectan automáticamente.
 
 ### Copias de seguridad y reversión
