@@ -72,8 +72,9 @@ python terminal_turbo.py
 
 | Archivo | Propósito |
 | :--- | :--- |
-| **`setup_terminal_pro.py`** | **Edición Studio Slate Pro (Recomendada Pro):** Arquitectura modular, paleta Tokyo Dark Slate, guardia POSIX, bimodal (`cdw`, `cdd`, `cdp`, `cdev`), verificación SHA-256 y rollback automático. |
-| **`manual_referencia_terminal_pro.md`** | **[Manual Completo Studio Slate Pro](./manual_referencia_terminal_pro.md)** con guía de navegación bimodal, Starship Pro y comandos. |
+| **`setup_terminal_pro.py`** | **Edición Studio Pro (Recomendada Pro):** Arquitectura modular, paleta **Clay Slate**, guardia POSIX, bimodal (`cdw`, `cdd`, `cdp`, `cdev`), `weather`/`clock`/`matrix` con la paleta, instalación idempotente, copias de seguridad automáticas y reversión (`--rollback`, `--rollback-original`, `--dry-run`). |
+| **`setup_terminal_pro_gcloud.py`** | **Studio Pro para instancias Google Cloud:** mismo estilo y paleta Clay Slate, pero ligero (sin `ble.sh` ni extras de escritorio) para SSH instantáneo. |
+| **`manual_referencia_terminal_pro.md`** | **[Manual Completo Studio Pro](./manual_referencia_terminal_pro.md)** con guía de navegación bimodal, Starship Pro y comandos. |
 | **`terminal_turbo.py`** | **Edición Turbo (Linux-First // Zero-Latency):** Versión optimizada para portátiles y flujo de trabajo Linux nativo. Arranque instantáneo (~300 ms), prompt Starship sin cuellos de botella 9P (< 20 ms), inicio en `$HOME` ext4, Git fscache y atajos de integración (`cdw`, `cdd`, `cdp`, `opgx`). |
 | **`setup_terminal_v3_1.py`** | **Instalador Cyberpunk estándar:** Edición con bootloader animado, prompt Starship extendido, paleta eza ampliada y fondo skyline desplegable. |
 | **`setup_terminal_V3.py`** | Instalador master de referencia Cyberpunk V3. |

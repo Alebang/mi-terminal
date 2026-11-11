@@ -25,6 +25,7 @@
 16. [Edición Especial Turbo / Linux-First (Rendimiento Extremo & Portátiles)](#16-edición-especial-turbo--linux-first-rendimiento-extremo--portátiles)
 17. [Modos Cyberpunk y Widgets de Ambiente (Matrix & Relojes)](#17-modos-cyberpunk-y-widgets-de-ambiente-matrix--relojes)
 18. [Tabla Resumen de Comandos y Atajos](#18-tabla-resumen-de-comandos-y-atajos)
+19. [Instalación Segura: Copias de Seguridad y Reinstalación](#19-instalación-segura-copias-de-seguridad-y-reinstalación)
 
 ---
 
@@ -462,3 +463,15 @@ Widgets de ambiente calibrados a velocidad moderada (`-u 3`) y adaptados a la pa
 > * Maestro Pro: [setup_terminal_V3.py](./setup_terminal_V3.py)
 > * Edición Aesthetic: [setup_terminal_v3_1.py](./setup_terminal_v3_1.py)
 > * Servidores Cloud: [setup_terminal_gcloud.py](./setup_terminal_gcloud.py)
+
+---
+
+## 19. Instalación Segura: Copias de Seguridad y Reinstalación
+
+Los instaladores Cyberpunk (`setup_terminal_v3_1.py`, `V3` y `terminal_turbo.py`) son seguros de ejecutar varias veces:
+
+* **Copias de seguridad**: antes de sobrescribir archivos se guarda una copia en `~/.terminal_setup_backups/<fecha>/`. El `settings.json` de Windows Terminal y el `.wslconfig` se copian junto al original como `.bak_pre_cyberpunk`.
+* **`.bashrc` sin duplicados**: el bloque propio termina con `# --- END CYBERPUNK CONFIG ---`; al reinstalar se reemplaza solo ese bloque y se conserva lo que hayas añadido tú.
+* **Git**: la configuración se escribe en `~/.gitconfig.cyberpunk` y se enlaza con `include.path`, sin tocar tu `.gitconfig` personal.
+* **`.wslconfig`**: respeta los valores que ya tengas (incluida la codificación UTF-16) y añade solo lo necesario.
+* **Paquetes `apt`**: si falla uno, se instalan los demás uno a uno en lugar de abortar.

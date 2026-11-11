@@ -198,6 +198,7 @@ Vim tiene múltiples "cajones" (registros) identificados por `"`.
 * `n` : Salta a la **siguiente** coincidencia en la misma dirección.
 * `N` : Salta a la coincidencia en la dirección opuesta.
 * `:noh` : Limpia el resaltado de color de la búsqueda (*no highlight*).
+* `Ctrl` + `L` : Atajo equivalente en la configuración de Vim de la terminal Studio Pro (limpia el resaltado y redibuja la pantalla).
 
 ### Sustitución Global (`:substitute`)
 Sintaxis: `:[rango]s/[buscar]/[reemplazar]/[flags]`

@@ -32,7 +32,7 @@ exit 0
      puro que genera latencia y lag de cursor en conexiones remotas de red).
    - Sustitución por .inputrc C-native: Autocompletado insensible a mayúsculas
      instantáneo y silencioso con coste cero de CPU.
-   - Starship Cloud Turbo: Prompt multicápsula One Dark Pro con timeout ultra-bajo
+   - Starship Cloud Turbo: Prompt multicápsula Clay Slate con timeout ultra-bajo
      (<25ms) y módulos pesados de red desactivados (k8s, aws, gcloud SDK poll).
    - Caché Turbo de Shell (<1.5ms): 'starship init' y 'zoxide init' precompilados
      en disco en ~/.cache/ para que cada sesión SSH abra de forma instantánea.
@@ -40,8 +40,8 @@ exit 0
      tiene <= 2.5 GB, crea un swapfile de 2 GB con swappiness=10 para evitar
      que compilaciones o comandos pesados cuelguen la máquina.
    - Telemetría Cloud en Fastfetch (<10ms): IP Privada VPC, IP Pública, vCPU,
-     Memoria, Swap y disco raíz en paleta One Dark Pro Vivid calibrada.
-   - Vim 9+ y Micro en One Dark Pro TrueColor: Editores de consola optimizados
+     Memoria, Swap y disco raíz en paleta Clay Slate calibrada.
+   - Vim 9+ y Micro en Clay Slate TrueColor: Editores de consola optimizados
      para desarrollo y administración sin sobrecarga de extensiones pesadas.
    - Guardia POSIX estricta: Inmune a roturas en SCP, SFTP, rsync o pipelines CI/CD.
    - Reversión instantánea (--rollback / --restore).
@@ -61,24 +61,25 @@ import subprocess
 import shutil
 import json
 import pwd
+import re
 from pathlib import Path
 
 SCRIPT_VERSION = "4.0.0-PRO-GCLOUD"
 
-# --- PALETA CROMÁTICA ONE DARK PRO VIVID ---
+# --- PALETA CROMÁTICA CLAY SLATE (clay, kraft, manilla, oliva, sky sobre slate cálido) ---
 THEME_PALETTE = {
-    "bg": "#1e222a",
-    "fg": "#abb2bf",
-    "comment": "#5c6370",
-    "red": "#e06c75",
-    "green": "#98c379",
-    "yellow": "#e5c07b",
-    "orange": "#d19a66",
-    "blue": "#61afef",
-    "purple": "#c678dd",
-    "cyan": "#56b6c2",
-    "cursor": "#528bff",
-    "selection": "#3e4451"
+    "bg": "#1f1e1d",
+    "fg": "#f0eee6",
+    "comment": "#87867f",
+    "red": "#c9585f",
+    "green": "#8ba370",
+    "yellow": "#ebdbbc",
+    "orange": "#d4a27f",
+    "blue": "#6a9bcb",
+    "purple": "#d97757",
+    "cyan": "#bcd1ca",
+    "cursor": "#d97757",
+    "selection": "#4a3b33"
 }
 
 # --- CONFIGURACIÓN DE FASTFETCH PARA CLOUD ---
@@ -101,15 +102,15 @@ FASTFETCH_CLOUD_CONFIG = {
             "type": "custom",
             "format": "────────────────────────────────────────"
         },
-        {"type": "os", "key": "󰕈 OS", "keyColor": "blue"},
-        {"type": "host", "key": "󰒋 Cloud Host", "keyColor": "cyan"},
-        {"type": "kernel", "key": "󰌽 Kernel", "keyColor": "cyan"},
-        {"type": "uptime", "key": "󰅐 Uptime", "keyColor": "green"},
-        {"type": "cpu", "key": "󰻠 vCPU", "keyColor": "magenta"},
-        {"type": "memory", "key": "󰍛 Memory", "keyColor": "yellow"},
-        {"type": "swap", "key": "󰓡 Swap", "keyColor": "yellow"},
-        {"type": "disk", "key": "󰋊 Root Disk (/)", "keyColor": "yellow"},
-        {"type": "localip", "key": "󰩟 VPC IP", "keyColor": "cyan"},
+        {"type": "os", "key": "󰕈 OS", "keyColor": "38;2;106;155;203"},
+        {"type": "host", "key": "󰒋 Cloud Host", "keyColor": "38;2;188;209;202"},
+        {"type": "kernel", "key": "󰌽 Kernel", "keyColor": "38;2;188;209;202"},
+        {"type": "uptime", "key": "󰅐 Uptime", "keyColor": "38;2;139;163;112"},
+        {"type": "cpu", "key": "󰻠 vCPU", "keyColor": "38;2;196;102;134"},
+        {"type": "memory", "key": "󰍛 Memory", "keyColor": "38;2;212;162;127"},
+        {"type": "swap", "key": "󰓡 Swap", "keyColor": "38;2;212;162;127"},
+        {"type": "disk", "key": "󰋊 Root Disk (/)", "keyColor": "38;2;212;162;127"},
+        {"type": "localip", "key": "󰩟 VPC IP", "keyColor": "38;2;188;209;202"},
         {
             "type": "custom",
             "format": "────────────────────────────────────────"
@@ -119,34 +120,34 @@ FASTFETCH_CLOUD_CONFIG = {
 }
 
 # --- CONFIGURACIÓN STARSHIP CLOUD (ULTRA-BAJA LATENCIA EN SSH) ---
-STARSHIP_CLOUD_CONFIG = """# ~/.config/starship.toml - One Dark Pro (Cloud Low-Latency)
+STARSHIP_CLOUD_CONFIG = """# ~/.config/starship.toml - Clay Slate (Cloud Low-Latency)
 add_newline = true
 scan_timeout = 10
 command_timeout = 25
 
 format = \"\"\"
-[╭─](bold #5c6370)[](fg:#c678dd)[ ☁ gcloud // $hostname ](bold fg:#1e222a bg:#c678dd)[](fg:#c678dd bg:#282c34)$directory$git_branch$git_status$cmd_duration[](fg:#282c34)
-[╰─](bold #5c6370)$status$character\"\"\"
+[╭─](bold #87867f)[](fg:#d97757)[ ☁ gcloud // $hostname ](bold fg:#1f1e1d bg:#d97757)[](fg:#d97757 bg:#30302e)$directory$git_branch$git_status$cmd_duration[](fg:#30302e)
+[╰─](bold #87867f)$status$character\"\"\"
 
 [hostname]
 ssh_only = false
-format = "[$hostname](bold fg:#1e222a bg:#c678dd)"
+format = "[$hostname](bold fg:#1f1e1d bg:#d97757)"
 trim_at = ".c."
 
 [directory]
 truncation_length = 3
 truncate_to_repo = true
 fish_style_pwd_dir_length = 1
-format = "[  ](bold fg:#e5c07b bg:#282c34)[$path ](bold fg:#7dcfff bg:#282c34)"
+format = "[  ](bold fg:#ebdbbc bg:#30302e)[$path ](bold fg:#9dbfe0 bg:#30302e)"
 
 [git_branch]
 symbol = " "
-format = "[│ ](fg:#5c6370 bg:#282c34)[$symbol$branch ](bold fg:#98c379 bg:#282c34)"
+format = "[│ ](fg:#87867f bg:#30302e)[$symbol$branch ](bold fg:#8ba370 bg:#30302e)"
 
 [git_status]
 disabled = false
 ignore_submodules = true
-format = "[$all_status$ahead_behind ](bold fg:#d19a66 bg:#282c34)"
+format = "[$all_status$ahead_behind ](bold fg:#d4a27f bg:#30302e)"
 conflicted = "✖ "
 ahead = "⇡${count} "
 behind = "⇣${count} "
@@ -159,15 +160,15 @@ deleted = "✘${count} "
 
 [cmd_duration]
 min_time = 2000
-format = "[│ ](fg:#5c6370 bg:#282c34)[⏱ $duration ](bold fg:#d19a66 bg:#282c34)"
+format = "[│ ](fg:#87867f bg:#30302e)[⏱ $duration ](bold fg:#d4a27f bg:#30302e)"
 
 [status]
 disabled = false
-format = "[✖ CODE: $status ](bold #e06c75)"
+format = "[✖ CODE: $status ](bold #c9585f)"
 
 [character]
-success_symbol = "[❯](bold #98c379) "
-error_symbol = "[✖ ❯](bold #e06c75) "
+success_symbol = "[❯](bold #8ba370) "
+error_symbol = "[✖ ❯](bold #c9585f) "
 
 # Modulos de sondeo pesado desactivados para velocidad inmediata en SSH
 [kubernetes]
@@ -182,152 +183,152 @@ disabled = true
 disabled = true
 """
 
-# --- TEMA EZA PARA CLOUD (ONE DARK PRO VIVID) ---
+# --- TEMA EZA PARA CLOUD (CLAY SLATE) ---
 EZA_THEME_YAML = """colourful: true
 
 filekinds:
   normal:
-    foreground: "#ABB2BF"
+    foreground: "#f0eee6"
   directory:
-    foreground: "#61AFEF"
+    foreground: "#6a9bcb"
     is_bold: true
   symlink:
-    foreground: "#56B6C2"
+    foreground: "#bcd1ca"
   pipe:
-    foreground: "#E5C07B"
+    foreground: "#ebdbbc"
   socket:
-    foreground: "#C678DD"
+    foreground: "#d97757"
 
 filenames:
   README.md:
     filename:
-      foreground: "#C678DD"
+      foreground: "#d97757"
       is_bold: true
     icon:
-      color: "#C678DD"
+      color: "#d97757"
   LICENSE:
     filename:
-      foreground: "#E5C07B"
+      foreground: "#ebdbbc"
     icon:
-      color: "#E5C07B"
+      color: "#ebdbbc"
   Makefile:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   .gitignore:
     filename:
-      foreground: "#5C6370"
+      foreground: "#87867f"
     icon:
-      color: "#E06C75"
+      color: "#c9585f"
   Dockerfile:
     filename:
-      foreground: "#56B6C2"
+      foreground: "#bcd1ca"
     icon:
-      color: "#56B6C2"
+      color: "#bcd1ca"
 
 extensions:
   py:
     filename:
-      foreground: "#E5C07B"
+      foreground: "#ebdbbc"
     icon:
-      color: "#E5C07B"
+      color: "#ebdbbc"
   ipynb:
     filename:
-      foreground: "#E5C07B"
+      foreground: "#ebdbbc"
     icon:
-      color: "#E5C07B"
+      color: "#ebdbbc"
   md:
     filename:
-      foreground: "#C678DD"
+      foreground: "#d97757"
     icon:
-      color: "#C678DD"
+      color: "#d97757"
   txt:
     filename:
-      foreground: "#ABB2BF"
+      foreground: "#f0eee6"
     icon:
-      color: "#ABB2BF"
+      color: "#f0eee6"
   pdf:
     filename:
-      foreground: "#C678DD"
+      foreground: "#d97757"
     icon:
-      color: "#C678DD"
+      color: "#d97757"
   json:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   yaml:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   yml:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   toml:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   xml:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   sh:
     filename:
-      foreground: "#98C379"
+      foreground: "#8ba370"
       is_bold: true
     icon:
-      color: "#98C379"
+      color: "#8ba370"
   bash:
     filename:
-      foreground: "#98C379"
+      foreground: "#8ba370"
       is_bold: true
     icon:
-      color: "#98C379"
+      color: "#8ba370"
   js:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   ts:
     filename:
-      foreground: "#61AFEF"
+      foreground: "#6a9bcb"
     icon:
-      color: "#61AFEF"
+      color: "#6a9bcb"
   rs:
     filename:
-      foreground: "#D19A66"
+      foreground: "#d4a27f"
     icon:
-      color: "#D19A66"
+      color: "#d4a27f"
   go:
     filename:
-      foreground: "#56B6C2"
+      foreground: "#bcd1ca"
     icon:
-      color: "#56B6C2"
+      color: "#bcd1ca"
   zip:
     filename:
-      foreground: "#E06C75"
+      foreground: "#c9585f"
     icon:
-      color: "#E06C75"
+      color: "#c9585f"
   tar:
     filename:
-      foreground: "#E06C75"
+      foreground: "#c9585f"
     icon:
-      color: "#E06C75"
+      color: "#c9585f"
   gz:
     filename:
-      foreground: "#E06C75"
+      foreground: "#c9585f"
     icon:
-      color: "#E06C75"
+      color: "#c9585f"
 """
 
-# --- VIM ONE DARK PRO CONFIG ---
-VIM_ONEDARK_THEME = """\" Vim color file - One Dark Pro (Vivid)
+# --- VIM CLAY SLATE CONFIG ---
+VIM_ONEDARK_THEME = """\" Vim color file - Clay Slate
 set background=dark
 hi clear
 if exists("syntax_on")
@@ -335,20 +336,20 @@ if exists("syntax_on")
 endif
 let g:colors_name = "onedark"
 
-let s:bg         = "#1e222a"
-let s:fg         = "#abb2bf"
-let s:comment    = "#5c6370"
-let s:red        = "#e06c75"
-let s:green      = "#98c379"
-let s:yellow     = "#e5c07b"
-let s:orange     = "#d19a66"
-let s:blue       = "#61afef"
-let s:purple     = "#c678dd"
-let s:cyan       = "#56b6c2"
-let s:cursorline = "#282c34"
-let s:selection  = "#3e4451"
-let s:line_nr    = "#4b5263"
-let s:status_bg  = "#21252b"
+let s:bg         = "#1f1e1d"
+let s:fg         = "#f0eee6"
+let s:comment    = "#87867f"
+let s:red        = "#c9585f"
+let s:green      = "#8ba370"
+let s:yellow     = "#ebdbbc"
+let s:orange     = "#d4a27f"
+let s:blue       = "#6a9bcb"
+let s:purple     = "#d97757"
+let s:cyan       = "#bcd1ca"
+let s:cursorline = "#30302e"
+let s:selection  = "#4a3b33"
+let s:line_nr    = "#6b6a64"
+let s:status_bg  = "#262624"
 
 function! s:HL(group, fg, bg, attr)
   let l:cmd = 'hi ' . a:group
@@ -390,7 +391,7 @@ call s:HL('pythonFunction',s:blue,      '',           'bold')
 call s:HL('pythonClass',  s:yellow,     '',           'bold')
 """
 
-VIMRC_PRO_CONFIG = """\" ~/.vimrc - One Dark Pro Cloud
+VIMRC_PRO_CONFIG = """\" ~/.vimrc - Clay Slate Cloud
 set nocompatible
 filetype plugin indent on
 syntax on
@@ -423,32 +424,32 @@ set smartcase
 set incsearch
 set hlsearch
 set encoding=utf-8
-nnoremap <silent> <esc> :nohlsearch<cr><esc>
+nnoremap <silent> <C-l> :nohlsearch<CR><C-l>
 """
 
-# --- MICRO EDITOR ONE DARK PRO CONFIG ---
-MICRO_ONEDARK_THEME = """# One Dark Pro Theme for Micro Editor
-color-link default "#abb2bf,#1e222a"
-color-link comment "#5c6370"
-color-link identifier "#61afef"
-color-link constant "#d19a66"
-color-link constant.string "#98c379"
-color-link statement "#c678dd"
-color-link symbol "#56b6c2"
-color-link preproc "#e5c07b"
-color-link type "#e5c07b"
-color-link special "#56b6c2"
-color-link underlined "#56b6c2"
-color-link error "bold #e06c75"
-color-link todo "bold #c678dd"
-color-link statusline "#abb2bf,#21252b"
-color-link tabbar "#abb2bf,#21252b"
-color-link indent-char "#3e4451"
-color-link line-number "#4b5263,#1e222a"
-color-link current-line-number "bold #e5c07b,#282c34"
-color-link cursor-line "#282c34"
-color-link color-column "#282c34"
-color-link divider "#282c34,#1e222a"
+# --- MICRO EDITOR CLAY SLATE CONFIG ---
+MICRO_ONEDARK_THEME = """# Clay Slate Theme for Micro Editor
+color-link default "#f0eee6,#1f1e1d"
+color-link comment "#87867f"
+color-link identifier "#6a9bcb"
+color-link constant "#d4a27f"
+color-link constant.string "#8ba370"
+color-link statement "#d97757"
+color-link symbol "#bcd1ca"
+color-link preproc "#ebdbbc"
+color-link type "#ebdbbc"
+color-link special "#bcd1ca"
+color-link underlined "#bcd1ca"
+color-link error "bold #c9585f"
+color-link todo "bold #d97757"
+color-link statusline "#f0eee6,#262624"
+color-link tabbar "#f0eee6,#262624"
+color-link indent-char "#4a3b33"
+color-link line-number "#6b6a64,#1f1e1d"
+color-link current-line-number "bold #ebdbbc,#30302e"
+color-link cursor-line "#30302e"
+color-link color-column "#30302e"
+color-link divider "#30302e,#1f1e1d"
 """
 
 MICRO_SETTINGS = {
@@ -465,7 +466,7 @@ MICRO_SETTINGS = {
 # --- SNIPPET BASHRC CLOUD PRO ---
 BASHRC_CLOUD_SNIPPET = """
 # ==============================================================================
-#        ALEXTEC // STUDIO PRO GCLOUD ENVIRONMENT (ONE DARK PRO VIVID)
+#        ALEXTEC // STUDIO PRO GCLOUD ENVIRONMENT (CLAY SLATE)
 # ==============================================================================
 
 # 1. GUARDIA POSIX ESTRICTA CONTRA SESIONES NO INTERACTIVAS (SCP / SFTP / CI-CD)
@@ -474,9 +475,12 @@ BASHRC_CLOUD_SNIPPET = """
 # 2. VARIABLES DE ENTORNO BASE
 export EDITOR="micro"
 export VISUAL="micro"
-export BAT_THEME="Dracula"
-export LANG="en_US.UTF-8"
-export LC_ALL="en_US.UTF-8"
+export BAT_THEME="ansi"
+if locale -a 2>/dev/null | grep -qiE '^en_US\\.utf-?8$'; then
+    export LANG="en_US.UTF-8"
+else
+    export LANG="C.UTF-8"
+fi
 export PATH="$HOME/.local/bin:$PATH"
 
 # 3. ALIAS MODERNOS EN RUST/GO CON PRESERVACION DE TUBERIAS
@@ -558,7 +562,7 @@ fkill() {
 
 # 5. CACHE TURBO DE STARSHIP Y ZOXIDE (APERTURA EN <1.5ms)
 _star_cache="$HOME/.cache/starship_init.bash"
-if [ -f "$_star_cache" ]; then
+if [ -f "$_star_cache" ] && ! [ "$(command -v starship)" -nt "$_star_cache" ]; then
     source "$_star_cache"
 elif command -v starship >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache"
@@ -569,7 +573,7 @@ fi
 unset _star_cache
 
 _zo_cache="$HOME/.cache/zoxide_init.bash"
-if [ -f "$_zo_cache" ]; then
+if [ -f "$_zo_cache" ] && ! [ "$(command -v zoxide)" -nt "$_zo_cache" ]; then
     source "$_zo_cache"
 elif command -v zoxide >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache"
@@ -579,9 +583,9 @@ elif command -v zoxide >/dev/null 2>&1; then
 fi
 unset _zo_cache
 
-# 6. TEMA FZF TURBO ONE DARK PRO
+# 6. TEMA FZF TURBO CLAY SLATE
 unset EZA_COLORS
-export FZF_DEFAULT_OPTS="--height 45% --layout=reverse --border --color=bg+:#282c34,bg:#1e222a,spinner:#56b6c2,hl:#e06c75,fg:#abb2bf,header:#c678dd,info:#d19a66,pointer:#98c379,marker:#98c379,fg+:#ffffff,prompt:#61afef,hl+:#e5c07b"
+export FZF_DEFAULT_OPTS="--height 45% --layout=reverse --border --color=bg+:#30302e,bg:#1f1e1d,spinner:#bcd1ca,hl:#c9585f,fg:#f0eee6,header:#d97757,info:#d4a27f,pointer:#8ba370,marker:#8ba370,fg+:#ffffff,prompt:#6a9bcb,hl+:#ebdbbc"
 
 _fd_cmd=""
 if command -v fdfind >/dev/null 2>&1; then
@@ -771,7 +775,8 @@ def install_system_packages():
         subprocess.run(["apt-get", "install", "-y", "fastfetch"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if shutil.which("fastfetch") is None:
             # Fallback descarga directa
-            ff_deb = "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-amd64.deb"
+            dpkg_arch = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True).stdout.strip() or "amd64"
+            ff_deb = f"https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-{dpkg_arch}.deb"
             tmp_deb = "/tmp/fastfetch.deb"
             try:
                 subprocess.run(["wget", "-qO", tmp_deb, ff_deb], check=False)
@@ -795,14 +800,53 @@ def install_system_packages():
     else:
         print("  [OK] Starship ya disponible.")
 
+# --- MARCADORES DEL BLOQUE EN ~/.bashrc ---
+BASHRC_BLOCK_RE = re.compile(r"\n*# =+\n#\s+ALEXTEC // STUDIO PRO GCLOUD ENVIRONMENT.*", re.S)
+
+
+def strip_bashrc_block(text):
+    """Elimina el bloque Studio Pro Gcloud (cabecera con cualquier espaciado) y todo lo posterior."""
+    text = text.replace("\r\n", "\n")
+    return BASHRC_BLOCK_RE.sub("", text).rstrip()
+
+
+# --- COPIAS DE SEGURIDAD DE FICHEROS PREEXISTENTES ---
+MANAGED_FILES_REL = [
+    (".hushlogin",), (".inputrc",),
+    (".config", "starship.toml"), (".config", "fastfetch", "config.jsonc"),
+    (".config", "eza", "theme.yml"), (".config", "micro", "colorschemes", "onedark.micro"),
+    (".vim", "colors", "onedark.vim"),
+]
+
+
+def snapshot_file(path):
+    """Copia .pre_pro_gcloud.bak del fichero preexistente (solo la primera vez)."""
+    path = str(path)
+    bak = path + ".pre_pro_gcloud.bak"
+    if os.path.exists(path) and not os.path.exists(bak):
+        shutil.copy2(path, bak)
+
+
+def restore_or_remove(path):
+    """Restaura la version previa si hay copia; si no, elimina el fichero creado por el instalador."""
+    path = str(path)
+    bak = path + ".pre_pro_gcloud.bak"
+    if os.path.exists(bak):
+        shutil.move(bak, path)
+    elif os.path.exists(path):
+        os.remove(path)
+
+
 # --- DESPLIEGUE DE CONFIGURACIONES DEL USUARIO ---
 def deploy_user_configs(target_home: Path, uid: int, gid: int):
     print("\n" + "="*70)
-    print(" [3/5] DESPLEGANDO CONFIGURACIONES ONE DARK PRO VIVID EN HOME")
+    print(" [3/5] DESPLEGANDO CONFIGURACIONES CLAY SLATE EN HOME")
     print("="*70)
 
     config_dir = target_home / ".config"
     config_dir.mkdir(parents=True, exist_ok=True)
+    for rel in MANAGED_FILES_REL:
+        snapshot_file(target_home.joinpath(*rel))
 
     # 1. Suprimir el MOTD ruidoso de Debian/Ubuntu para entrada limpia en SSH
     hush_file = target_home / ".hushlogin"
@@ -837,7 +881,7 @@ def deploy_user_configs(target_home: Path, uid: int, gid: int):
         f.write(EZA_THEME_YAML)
     print("  [OK] ~/.config/eza/theme.yml desplegado.")
 
-    # 6. Vim TrueColor One Dark Pro
+    # 6. Vim TrueColor Clay Slate
     vim_colors = target_home / ".vim" / "colors"
     vim_colors.mkdir(parents=True, exist_ok=True)
     with open(vim_colors / "onedark.vim", "w", encoding="utf-8", newline="\n") as f:
@@ -846,7 +890,7 @@ def deploy_user_configs(target_home: Path, uid: int, gid: int):
         f.write(VIMRC_PRO_CONFIG)
     print("  [OK] ~/.vimrc y tema onedark.vim desplegados.")
 
-    # 7. Micro Editor One Dark Pro
+    # 7. Micro Editor Clay Slate
     micro_dir = config_dir / "micro"
     micro_colors = micro_dir / "colorschemes"
     micro_colors.mkdir(parents=True, exist_ok=True)
@@ -854,7 +898,7 @@ def deploy_user_configs(target_home: Path, uid: int, gid: int):
         f.write(MICRO_ONEDARK_THEME)
     with open(micro_dir / "settings.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(MICRO_SETTINGS, f, indent=4)
-    print("  [OK] Editor Micro configurado con tema One Dark Pro.")
+    print("  [OK] Editor Micro configurado con tema Clay Slate.")
 
     # 8. .bashrc con Caché Turbo
     bashrc_path = target_home / ".bashrc"
@@ -867,11 +911,7 @@ def deploy_user_configs(target_home: Path, uid: int, gid: int):
         with open(bashrc_path, "r", encoding="utf-8", errors="ignore") as f:
             existing_bashrc = f.read()
 
-    marker = "# ALEXTEC // STUDIO PRO GCLOUD ENVIRONMENT"
-    if marker in existing_bashrc:
-        clean_content = existing_bashrc.split(marker)[0].rstrip()
-    else:
-        clean_content = existing_bashrc.rstrip()
+    clean_content = strip_bashrc_block(existing_bashrc)
 
     final_bashrc = clean_content + "\n" + BASHRC_CLOUD_SNIPPET
     with open(bashrc_path, "w", encoding="utf-8", newline="\n") as f:
@@ -907,16 +947,14 @@ def restore_default(target_home: Path, uid: int, gid: int):
     elif bashrc_path.exists():
         with open(bashrc_path, "r", encoding="utf-8", errors="ignore") as f:
             content = f.read()
-        marker = "# ALEXTEC // STUDIO PRO GCLOUD ENVIRONMENT"
-        if marker in content:
-            clean = content.split(marker)[0].rstrip() + "\n"
-            with open(bashrc_path, "w", encoding="utf-8") as f:
-                f.write(clean)
+        clean = strip_bashrc_block(content)
+        if clean != content.rstrip():
+            with open(bashrc_path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(clean + "\n")
             print("  [OK] Bloque Studio Pro eliminado de ~/.bashrc.")
 
     for f in [target_home / ".hushlogin", target_home / ".inputrc"]:
-        if f.exists():
-            f.unlink()
+        restore_or_remove(f)
 
     for p in [
         target_home / ".config" / "starship.toml",
@@ -924,11 +962,11 @@ def restore_default(target_home: Path, uid: int, gid: int):
         target_home / ".config" / "eza" / "theme.yml",
         target_home / ".config" / "micro" / "colorschemes" / "onedark.micro",
         target_home / ".vim" / "colors" / "onedark.vim",
-        target_home / ".cache" / "starship_init.bash",
-        target_home / ".cache" / "zoxide_init.bash"
     ]:
-        if p.exists():
-            p.unlink()
+        restore_or_remove(p)
+    for cache_f in [target_home / ".cache" / "starship_init.bash", target_home / ".cache" / "zoxide_init.bash"]:
+        if cache_f.exists():
+            cache_f.unlink()
 
     fix_ownership(str(bashrc_path), uid, gid)
     print("\n🚀 Entorno restaurado al estado estándar de Linux.\n")
@@ -985,7 +1023,7 @@ def main():
     print("  1. Se ha eliminado todo el lag de teclado (cero ble.sh, .inputrc nativo).")
     print("  2. Prompt Starship optimizado para SSH con timeouts < 25ms y caché turbo.")
     print("  3. Telemetría Fastfetch conectada a red VPC e IP pública.")
-    print("  4. Vim y Micro listos con la paleta One Dark Pro Vivid.")
+    print("  4. Vim y Micro listos con la paleta Clay Slate.")
     print("\nPara aplicar de inmediato en tu sesión SSH actual, ejecuta:")
     print("    source ~/.bashrc")
     print("O desconecta y vuelve a conectar por SSH para ver la bienvenida completa.\n")

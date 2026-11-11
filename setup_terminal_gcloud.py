@@ -87,6 +87,23 @@ def fix_ownership(path, uid, gid):
     except Exception:
         pass
 
+def snapshot_file(path):
+    """Guarda una copia .pre_gcloud.bak del fichero preexistente (solo la primera vez)."""
+    path = str(path)
+    bak = path + ".pre_gcloud.bak"
+    if os.path.exists(path) and not os.path.exists(bak):
+        shutil.copy2(path, bak)
+
+
+def restore_or_remove(path):
+    """Restaura la version previa si existe copia; si no, elimina el fichero creado por el instalador."""
+    path = str(path)
+    bak = path + ".pre_gcloud.bak"
+    if os.path.exists(bak):
+        shutil.move(bak, path)
+    elif os.path.exists(path):
+        os.remove(path)
+
 # --- 1. GESTION DE MEMORIA SWAP AUTOMATICA ---
 def configure_swap():
     print("\n" + "="*70)
@@ -209,7 +226,8 @@ def install_system_packages():
         res = subprocess.run(["apt-get", "install", "-y", "fastfetch"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if shutil.which("fastfetch") is None:
             # Descarga de fallback
-            ff_deb = "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-amd64.deb"
+            dpkg_arch = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True).stdout.strip() or "amd64"
+            ff_deb = f"https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-{dpkg_arch}.deb"
             tmp_deb = "/tmp/fastfetch.deb"
             try:
                 req = urllib.request.Request(ff_deb, headers={"User-Agent": "Mozilla/5.0"})
@@ -270,6 +288,8 @@ color-link cursor-line "#1a102f"
 color-link color-column "#1a102f"
 color-link divider "#2a1b4e,#0d0a1a"
 """
+    snapshot_file(os.path.join(colors_dir, "cyberpunk.micro"))
+    snapshot_file(os.path.join(micro_dir, "settings.json"))
     with open(os.path.join(colors_dir, "cyberpunk.micro"), "w", encoding="utf-8") as f:
         f.write(theme_content)
 
@@ -332,6 +352,7 @@ def configure_fastfetch(target_home, uid, gid):
             {"type": "colors", "symbol": "circle"}
         ]
     }
+    snapshot_file(os.path.join(ff_dir, "config.jsonc"))
     with open(os.path.join(ff_dir, "config.jsonc"), "w", encoding="utf-8") as f:
         json.dump(ff_config, f, indent=4)
     fix_ownership(ff_dir, uid, gid)
@@ -405,6 +426,7 @@ disabled = true
 disabled = true
 """
     dest = os.path.join(star_dir, "starship.toml")
+    snapshot_file(dest)
     with open(dest, "w", encoding="utf-8") as f:
         f.write(star_toml)
     fix_ownership(dest, uid, gid)
@@ -418,6 +440,7 @@ def configure_bashrc(target_home, uid, gid):
     
     # 1. Suprimir el mensaje motd ruidoso de Debian
     hush_file = os.path.join(target_home, ".hushlogin")
+    snapshot_file(hush_file)
     if not os.path.exists(hush_file):
         with open(hush_file, "w") as f:
             f.write("")
@@ -425,6 +448,7 @@ def configure_bashrc(target_home, uid, gid):
 
     # 2. Configurar autocompletado insensible a mayusculas
     inputrc = os.path.join(target_home, ".inputrc")
+    snapshot_file(inputrc)
     with open(inputrc, "w") as f:
         f.write("set completion-ignore-case on\nset show-all-if-ambiguous on\n")
     fix_ownership(inputrc, uid, gid)
@@ -445,8 +469,11 @@ def configure_bashrc(target_home, uid, gid):
 export EDITOR="micro"
 export VISUAL="micro"
 export BAT_THEME="Dracula"
-export LANG="en_US.UTF-8"
-export LC_ALL="en_US.UTF-8"
+if locale -a 2>/dev/null | grep -qiE '^en_US\\.utf-?8$'; then
+    export LANG="en_US.UTF-8"
+else
+    export LANG="C.UTF-8"
+fi
 
 # Asegurar ~/.local/bin en PATH
 export PATH="$HOME/.local/bin:$PATH"
@@ -543,7 +570,7 @@ weather() {
 
 # --- INTEGRACION DE HERRAMIENTAS INTERACTIVAS (AUTO-CACHE TURBO: 1.5ms) ---
 _zo_cache="$HOME/.cache/zoxide_init.bash"
-if [[ -f "$_zo_cache" ]]; then
+if [[ -f "$_zo_cache" && ! "$(command -v zoxide)" -nt "$_zo_cache" ]]; then
     source "$_zo_cache"
 elif command -v zoxide >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache"
@@ -553,7 +580,7 @@ fi
 unset _zo_cache
 
 _starship_cache="$HOME/.cache/starship_init.bash"
-if [[ -f "$_starship_cache" ]]; then
+if [[ -f "$_starship_cache" && ! "$(command -v starship)" -nt "$_starship_cache" ]]; then
     source "$_starship_cache"
 elif command -v starship >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache"
@@ -611,6 +638,7 @@ if [[ $- == *i* ]]; then
     if command -v fastfetch >/dev/null 2>&1; then
         fastfetch
     fi
+    unset local_ip
 fi
 """
     # Leer contenido previo y anexar solo si no esta ya instalado
@@ -676,34 +704,34 @@ def restore_default(target_home, uid, gid):
     # 2. Restaurar MOTD oficial de Debian (eliminar .hushlogin)
     hush_file = os.path.join(target_home, ".hushlogin")
     if os.path.exists(hush_file):
-        os.remove(hush_file)
+        restore_or_remove(hush_file)
         print("  [OK] Mensaje de bienvenida oficial de Debian (MOTD) reactivado.")
 
     # 3. Eliminar configuracion de autocompletado .inputrc
     inputrc = os.path.join(target_home, ".inputrc")
     if os.path.exists(inputrc):
-        os.remove(inputrc)
+        restore_or_remove(inputrc)
         print("  [OK] .inputrc eliminado (comportamiento estandar recuperado).")
 
     # 4. Eliminar configuraciones de Starship, Fastfetch y Micro
     star_file = os.path.join(target_home, ".config", "starship.toml")
     if os.path.exists(star_file):
-        os.remove(star_file)
+        restore_or_remove(star_file)
         print("  [OK] Prompt Starship desactivado (vuelve prompt Debian original).")
 
     ff_file = os.path.join(target_home, ".config", "fastfetch", "config.jsonc")
     if os.path.exists(ff_file):
-        os.remove(ff_file)
+        restore_or_remove(ff_file)
         print("  [OK] Configuracion de Fastfetch eliminada.")
 
     micro_theme = os.path.join(target_home, ".config", "micro", "colorschemes", "cyberpunk.micro")
     if os.path.exists(micro_theme):
-        os.remove(micro_theme)
+        restore_or_remove(micro_theme)
         print("  [OK] Tema Cyberpunk de Micro eliminado.")
 
     micro_settings = os.path.join(target_home, ".config", "micro", "settings.json")
     if os.path.exists(micro_settings):
-        os.remove(micro_settings)
+        restore_or_remove(micro_settings)
         print("  [OK] Ajustes de Micro eliminados.")
 
     # 5. Eliminar cache de Starship y Zoxide

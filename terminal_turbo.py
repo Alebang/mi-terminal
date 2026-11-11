@@ -62,6 +62,10 @@ import sys
 import tempfile
 import time
 import urllib.request
+import shutil
+import tarfile
+import base64
+import platform
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -590,7 +594,7 @@ fi
 
 # Zoxide y Starship (Auto-cache: 1.5ms en vez de 47ms)
 _zo_cache="$HOME/.cache/zoxide_init.bash"
-if [[ -f "$_zo_cache" ]]; then
+if [[ -f "$_zo_cache" && ! "$(command -v zoxide)" -nt "$_zo_cache" ]]; then
     source "$_zo_cache"
 elif command -v zoxide >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache"
@@ -600,7 +604,7 @@ fi
 unset _zo_cache
 
 _starship_cache="$HOME/.cache/starship_init.bash"
-if [[ -f "$_starship_cache" ]]; then
+if [[ -f "$_starship_cache" && ! "$(command -v starship)" -nt "$_starship_cache" ]]; then
     source "$_starship_cache"
 elif command -v starship >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache"
@@ -643,9 +647,14 @@ if command -v eza >/dev/null 2>&1; then
 fi
 
 # Atajos rapidos hacia Windows (manteniendo $HOME en ext4 para maximo rendimiento Linux)
-alias cdw='cd /mnt/c/Users/$USER 2>/dev/null || cd /mnt/c/Users/alex_ 2>/dev/null || cd /mnt/c'
-alias cdd='cd /mnt/c/Users/$USER/Downloads 2>/dev/null || cd /mnt/c/Users/alex_/Downloads 2>/dev/null || true'
-alias cdp='cd /mnt/c/Users/$USER/Documents/GitHub 2>/dev/null || cd /mnt/c/Users/alex_/Documents/GitHub 2>/dev/null || true'
+_winhome() {
+    local _u
+    _u=$(cmd.exe /c "echo %USERNAME%" 2>/dev/null | tr -d '\\r')
+    if [ -n "$_u" ] && [ -d "/mnt/c/Users/$_u" ]; then echo "/mnt/c/Users/$_u"; else echo "/mnt/c"; fi
+}
+cdw() { cd "$(_winhome)" 2>/dev/null || cd /mnt/c; }
+cdd() { cd "$(_winhome)/Downloads" 2>/dev/null || true; }
+cdp() { cd "$(_winhome)/Documents/GitHub" 2>/dev/null || true; }
 alias opgx='cmd.exe /c start "" "opera" 2>/dev/null || true'
 
 [[ ${BLE_VERSION-} ]] && ble-attach || true
@@ -956,9 +965,7 @@ def install_fonts_windows():
         print("  -> Descargando JetBrainsMono.tar.xz...", flush=True)
         req = urllib.request.Request(archive_url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=30) as resp, open(tmp_archive, "wb") as out_f:
-            import shutil
             shutil.copyfileobj(resp, out_f)
-        import tarfile
         with tarfile.open(tmp_archive, "r:xz") as tar:
             for member in tar.getmembers():
                 if member.name in jbm_fonts:
@@ -973,6 +980,7 @@ def install_fonts_windows():
                         pass
     except Exception as e:
         print(f"     [!] Error descargando/instalando fuentes: {e}", flush=True)
+        return
     finally:
         winreg.CloseKey(reg_key)
         if os.path.exists(tmp_archive):
@@ -991,7 +999,7 @@ def install_fonts_windows():
     print("  [OK] Fuentes instaladas y registradas correctamente.", flush=True)
 
 
-def configure_windows_terminal():
+def configure_windows_terminal(distro="Ubuntu"):
     print("\n=== [2/4] Configurando Windows Terminal (V3.1 Turbo (Linux-First)) ===", flush=True)
     wt_paths = [
         os.path.expandvars(r"%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"),
@@ -1055,12 +1063,11 @@ def configure_windows_terminal():
             defaults["useAcrylic"] = False
 
             # Desplegar imagen de fondo portable desde assets/ si existe
-            script_dir = os.path.dirname(os.path.abspath(__file__)) if "__file__" in locals() or "__file__" in globals() else os.getcwd()
+            script_dir = os.path.dirname(os.path.abspath(__file__))
             repo_gif = os.path.join(script_dir, "assets", "lofi_city_skyline.gif")
             dest_gif = os.path.join(os.path.dirname(wt_file), "lofi_city_skyline.gif")
             if os.path.exists(repo_gif):
                 try:
-                    import shutil
                     shutil.copy2(repo_gif, dest_gif)
                     print("  [OK] Imagen de fondo lofi_city_skyline.gif desplegada en Windows Terminal.", flush=True)
                 except Exception as e:
@@ -1070,13 +1077,13 @@ def configure_windows_terminal():
             icon_path = os.path.join(os.path.dirname(wt_file), "oni_icon.png")
             oni_b64 = "iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAABU0lEQVR4nO2bWw4CIQxFqXGLrtJF1pjML7k8WmAm5yT+OEKx3GlLHUsBAAAAAACA2+Pl4//XU+y+oid8GhY1kVd2z8o3zMYOuyhIgIMEOEhg0THArnu/9n4Uq+yiIMG7bMZF7ZKdBRUoSGDZdYc3xgpFb4yJqo9Q0GwM8g3nqkx6sxwKElS913oP+/U5tRPRSmy1V1tv63woKLsOssasMJq9Zu3NgoIEtrufsxv1vVFQdgzyQ5SXtQ4UlKUgF9koqj6aHd+6jhooSICDBDhod0fRO89E0eNnQUGrHWTlazuq7yy7KEhg0T3nGrMxZHT8bM8aBUVlMa9kE9XnyYpHo3Z7lYuConvSswpZ1VHstUdPehC5Gx6spFUKilo3MUgwnGH8Zr+40g+6yxNmp0FP+q7PSZs4O62+PgpZTICDBDjotH/d+ObrvaAgAAAAAAAAKKfxA0v/x/F/113TAAAAAElFTkSuQmCC"
             try:
-                import base64
                 with open(icon_path, "wb") as icf:
                     icf.write(base64.b64decode(oni_b64))
             except Exception:
                 pass
 
             profiles_list = data.get("profiles", {}).get("list", [])
+            default_set = False
             for p in profiles_list:
                 p_name = p.get("name", "").lower()
                 if "ubuntu" in p_name:
@@ -1088,7 +1095,7 @@ def configure_windows_terminal():
                     p["bellStyle"] = ["audible", "taskbar"]
                     p["opacity"] = 100
                     p["useAcrylic"] = False
-                    p["startingDirectory"] = "//wsl.localhost/Ubuntu/mnt"
+                    p["startingDirectory"] = f"//wsl.localhost/{distro}/mnt"
                     if os.path.exists(dest_gif):
                         p["backgroundImage"] = dest_gif.replace("\\", "/")
                         p["backgroundImageOpacity"] = 0.25
@@ -1096,7 +1103,8 @@ def configure_windows_terminal():
                         p["backgroundImageStretchMode"] = "uniformToFill" 
                     if "experimental.pixelShaderPath" in p:
                         del p["experimental.pixelShaderPath"]
-                    if "guid" in p:
+                    if "guid" in p and (not default_set or p.get("name", "").lower() == distro.lower()):
+                        default_set = True
                         data["defaultProfile"] = p["guid"]
                         print(f"  [OK] Perfil predeterminado establecido a Ubuntu ({p['guid']}).", flush=True)
                 elif "powershell" in p_name and "developer" not in p_name:
@@ -1105,6 +1113,9 @@ def configure_windows_terminal():
                     p["opacity"] = 100
                     p["useAcrylic"] = False
 
+            bak_path = wt_file + ".bak_pre_cyberpunk"
+            if not os.path.exists(bak_path):
+                shutil.copy2(wt_file, bak_path)
             new_content = json.dumps(data, indent=4)
             with open(wt_file, "w", encoding="utf-8") as f:
                 f.write(new_content)
@@ -1144,7 +1155,6 @@ def configure_wslconfig():
 
         is_win11_modern = False
         try:
-            import platform
             ver = platform.version().split(".")
             if len(ver) >= 3 and int(ver[2]) >= 22621:
                 is_win11_modern = True
@@ -1154,28 +1164,53 @@ def configure_wslconfig():
         config = configparser.RawConfigParser()
         config.optionxform = str
         if os.path.exists(wslconfig_path):
-            try:
-                config.read(wslconfig_path, encoding="utf-8")
-            except Exception:
-                pass
+            with open(wslconfig_path, "rb") as wc_f:
+                raw_wc = wc_f.read()
+            encodings = ("utf-16",) if b"\x00" in raw_wc else ("utf-8-sig",)
+            parsed_ok = False
+            for enc in encodings:
+                try:
+                    tmp_cfg = configparser.RawConfigParser()
+                    tmp_cfg.optionxform = str
+                    tmp_cfg.read_string(raw_wc.decode(enc))
+                    config = tmp_cfg
+                    parsed_ok = True
+                    break
+                except Exception:
+                    continue
+            if not parsed_ok:
+                print("  [!] Aviso: .wslconfig existente ilegible; se deja sin modificar.", flush=True)
+                return
+            bak_wc = wslconfig_path + ".bak_pre_cyberpunk"
+            if not os.path.exists(bak_wc):
+                shutil.copy2(wslconfig_path, bak_wc)
 
         if not config.has_section("wsl2"):
             config.add_section("wsl2")
-        config.set("wsl2", "memory", f"{wsl_ram_gb}GB")
-        config.set("wsl2", "swap", "2GB")
+        def set_default(section, key, value):
+            # Solo escribe la clave si el usuario no la ha definido ya
+            if not config.has_section(section):
+                config.add_section(section)
+            if not config.has_option(section, key):
+                config.set(section, key, value)
+
+        set_default("wsl2", "memory", f"{wsl_ram_gb}GB")
+        set_default("wsl2", "swap", "2GB")
 
         if is_win11_modern:
-            config.set("wsl2", "networkingMode", "nat")
-            if not config.has_section("experimental"):
-                config.add_section("experimental")
-            config.set("experimental", "sparseVhd", "true")
-            config.set("experimental", "autoMemoryReclaim", "dropcache")
-            config.set("experimental", "dnsTunneling", "false")
-            config.set("experimental", "autoProxy", "true")
+            set_default("wsl2", "networkingMode", "nat")
+            set_default("wsl2", "dnsTunneling", "false")
+            set_default("wsl2", "autoProxy", "true")
+            set_default("experimental", "sparseVhd", "true")
+            set_default("experimental", "autoMemoryReclaim", "dropcache")
+            # dnsTunneling/autoProxy pertenecen a [wsl2]; limpiar copias mal ubicadas de versiones anteriores
+            for bad_key in ("dnsTunneling", "autoProxy"):
+                if config.has_section("experimental"):
+                    config.remove_option("experimental", bad_key)
 
         with open(wslconfig_path, "w", encoding="utf-8") as f:
             config.write(f, space_around_delimiters=False)
-        print(f"  [OK] .wslconfig adaptativo ({wsl_ram_gb} GB RAM asignados, sparseVhd y autoMemoryReclaim activados).", flush=True)
+        print(f"  [OK] .wslconfig adaptativo ({config.get('wsl2', 'memory')} de RAM para WSL; se respetan los valores que ya tuvieras).", flush=True)
     except Exception as e:
         print(f"  [!] Aviso: No se pudo configurar .wslconfig: {e}", flush=True)
 
@@ -1205,7 +1240,7 @@ def setup_wsl(skip_windows=False):
         print("\n  [*] Omitiendo fuentes y Windows Terminal (--skip-windows activo).", flush=True)
     else:
         install_fonts_windows()
-        configure_windows_terminal()
+        configure_windows_terminal(ubuntu_distro)
         configure_wslconfig()
 
     print("\n=== [3/4] Instalando / actualizando herramientas V3 Pro en WSL (Ubuntu) ===", flush=True)
@@ -1221,7 +1256,11 @@ sysctl -p /etc/sysctl.d/99-cyberpunk-perf.conf 2>/dev/null || true
 if [ -z "$(find /var/lib/apt/lists -maxdepth 1 -mmin -120 2>/dev/null)" ]; then
     apt-get update -y || true
 fi
-apt-get install -y curl wget xz-utils git fzf zoxide bat btop gpg nmap tcpdump jq dnsutils ripgrep fd-find build-essential tealdeer du-dust git-delta cmatrix grc tty-clock micro tmux unzip 7zip
+APT_PKGS="curl wget xz-utils git fzf zoxide bat btop gpg nmap tcpdump jq dnsutils ripgrep fd-find build-essential tealdeer du-dust git-delta cmatrix grc tty-clock micro tmux unzip 7zip"
+apt-get install -y $APT_PKGS || {
+    echo "[!] Algun paquete no esta disponible; instalando uno a uno..."
+    for _p in $APT_PKGS; do apt-get install -y "$_p" || echo "     [!] Paquete omitido: $_p"; done
+}
 [ -f /etc/default/grc ] && sed -i 's/GRC_ALIASES=false/GRC_ALIASES=true/' /etc/default/grc || true
 
 # Configurar automount en /etc/wsl.conf si no existe
@@ -1290,6 +1329,14 @@ fi
     user_script = f"""set -e
 cd "$HOME"
 
+# Backup previo de configuraciones que se van a sobrescribir
+_bk="$HOME/.terminal_setup_backups/$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$_bk"
+for _f in .bashrc .gitconfig .blerc .tmux.conf .inputrc .config/starship.toml .config/fastfetch/config.jsonc .config/micro/settings.json .config/lazygit/config.yml; do
+    if [ -f "$HOME/$_f" ]; then (cd "$HOME" && cp --parents "$_f" "$_bk/"); fi
+done
+unset _f
+
 # Actualizar cache de tldr
 command -v tldr >/dev/null 2>&1 && tldr --update >/dev/null 2>&1 || true
 
@@ -1309,7 +1356,7 @@ echo "set completion-ignore-case on" > "$HOME/.inputrc"
 # Suprimir MOTD de Ubuntu
 touch "$HOME/.hushlogin"
 
-cat << 'EOF' > "$HOME/.gitconfig"
+cat << 'EOF' > "$HOME/.gitconfig.cyberpunk"
 [core]
     pager = delta
     untrackedCache = true
@@ -1334,6 +1381,8 @@ cat << 'EOF' > "$HOME/.gitconfig"
 [diff]
     colorMoved = default
 EOF
+
+git config --global --get-all include.path 2>/dev/null | grep -qx "$HOME/.gitconfig.cyberpunk" || git config --global --add include.path "$HOME/.gitconfig.cyberpunk"
 
 cat << 'EOF' > "$HOME/.blerc"
 {BLERC_CONFIG}EOF
@@ -1418,16 +1467,19 @@ mkdir -p "$HOME/.config/lazygit"
 cat << 'EOF' > "$HOME/.config/lazygit/config.yml"
 {LAZYGIT_CONFIG}EOF
 
-if grep -q "CYBERPUNK CONFIG" "$HOME/.bashrc"; then
-    sed -i '/# --- CYBERPUNK CONFIG ---/,$d' "$HOME/.bashrc"
+if grep -q "# --- CYBERPUNK CONFIG ---" "$HOME/.bashrc"; then
+    if grep -q "# --- END CYBERPUNK CONFIG ---" "$HOME/.bashrc"; then
+        sed -i '/# --- CYBERPUNK CONFIG ---/,/# --- END CYBERPUNK CONFIG ---/d' "$HOME/.bashrc"
+    else
+        sed -i '/# --- CYBERPUNK CONFIG ---/,$d' "$HOME/.bashrc"
+    fi
 fi
-
-# Limpieza de bloques residuales lentos de Ubuntu (lesspipe, dircolors, PS1 clasico, etc.)
-sed -i -E '/lesspipe|dircolors|debian_chroot|color_prompt|alert=|alias ls=|alias ll=|alias la=|alias l=|HISTSIZE|HISTFILESIZE|HISTTIMEFORMAT|HISTCONTROL|histappend|autocd|cdspell|dirspell/d' "$HOME/.bashrc" 2>/dev/null || true
 
 cat << 'EOF' >> "$HOME/.bashrc"
 
-{BASHRC_CONFIG}EOF
+{BASHRC_CONFIG}
+# --- END CYBERPUNK CONFIG ---
+EOF
 
 sed -i 's/\r$//' "$HOME/.bashrc"
 
@@ -1466,8 +1518,8 @@ def fix_ownership(path):
                     os.chown(os.path.join(root, d), pw.pw_uid, pw.pw_gid)
                 for f in files:
                     os.chown(os.path.join(root, f), pw.pw_uid, pw.pw_gid)
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"  [!] Aviso: no se pudo cambiar el propietario de {path}: {e}", flush=True)
 
 
 def setup_native_linux():
@@ -1494,9 +1546,7 @@ def setup_native_linux():
             print("  -> Descargando JetBrainsMono.tar.xz para Linux...", flush=True)
             req = urllib.request.Request(archive_url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=30) as resp, open(tmp_archive, "wb") as out_f:
-                import shutil
                 shutil.copyfileobj(resp, out_f)
-            import tarfile
             with tarfile.open(tmp_archive, "r:xz") as tar:
                 for member in tar.getmembers():
                     if member.name in jbm_fonts:
@@ -1518,7 +1568,11 @@ def setup_native_linux():
             if not os.path.exists(dest_path):
                 print(f"  -> Descargando {font_name}...", flush=True)
                 try:
-                    urllib.request.urlretrieve(url, dest_path)
+                    part_path = dest_path + ".part"
+                    req_f = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req_f, timeout=30) as resp_f, open(part_path, "wb") as out_f2:
+                        shutil.copyfileobj(resp_f, out_f2)
+                    os.replace(part_path, dest_path)
                 except Exception as e:
                     print(f"     [!] Error descargando {font_name}: {e}", flush=True)
 
@@ -1537,10 +1591,18 @@ def setup_native_linux():
         print("      Por favor ejecuta este instalador como usuario root.", flush=True)
         sys.exit(1)
     sudo_prefix = [] if is_root else ["sudo"]
+    if shutil.which("apt-get") is None:
+        print("  [!] Error: este instalador solo soporta distribuciones con apt (Debian/Ubuntu/Mint).", flush=True)
+        sys.exit(1)
 
     subprocess.run(sudo_prefix + ["apt-get", "update", "-y"], check=False)
     pkgs = ["curl", "wget", "xz-utils", "git", "fzf", "zoxide", "bat", "btop", "gpg", "fontconfig", "nmap", "tcpdump", "jq", "dnsutils", "ripgrep", "fd-find", "build-essential", "tealdeer", "du-dust", "git-delta", "cmatrix", "grc", "tty-clock", "micro", "tmux", "unzip", "7zip"]
-    subprocess.run(sudo_prefix + ["apt-get", "install", "-y"] + pkgs, check=False)
+    res_pk = subprocess.run(sudo_prefix + ["apt-get", "install", "-y"] + pkgs, check=False)
+    if res_pk.returncode != 0:
+        print("  [!] Algun paquete no esta disponible; instalando uno a uno...", flush=True)
+        for pk in pkgs:
+            if subprocess.run(sudo_prefix + ["apt-get", "install", "-y", pk], check=False).returncode != 0:
+                print(f"     [!] Paquete omitido: {pk}", flush=True)
     subprocess.run(sudo_prefix + ["sed", "-i", "s/GRC_ALIASES=false/GRC_ALIASES=true/", "/etc/default/grc"], check=False)
 
     # Fastfetch
@@ -1607,6 +1669,17 @@ fi
 
     # 3. Entorno de usuario
     print("\n=== [3/3] Configurando entorno de usuario V3.1 Turbo (Linux-First) ===", flush=True)
+    backup_root = os.path.join(target_home, ".terminal_setup_backups")
+    backup_dir = os.path.join(backup_root, time.strftime("%Y%m%d_%H%M%S"))
+    for rel in (".bashrc", ".gitconfig", ".blerc", ".tmux.conf", ".inputrc", ".config/starship.toml",
+                ".config/fastfetch/config.jsonc", ".config/micro/settings.json", ".config/lazygit/config.yml"):
+        src_p = os.path.join(target_home, *rel.split("/"))
+        if os.path.isfile(src_p):
+            dst_p = os.path.join(backup_dir, *rel.split("/"))
+            os.makedirs(os.path.dirname(dst_p), exist_ok=True)
+            shutil.copy2(src_p, dst_p)
+    if os.path.isdir(backup_root):
+        fix_ownership(backup_root)
     blesh_dir = os.path.join(target_home, ".local", "share", "blesh")
     if not os.path.exists(blesh_dir):
         print("  -> Descargando ble.sh...", flush=True)
@@ -1678,19 +1751,28 @@ rm -rf /tmp/blesh_install
         with open(bashrc_path, "r", encoding="utf-8") as f:
             content = f.read()
         if "# --- CYBERPUNK CONFIG ---" in content:
-            content = content.split("# --- CYBERPUNK CONFIG ---")[0].rstrip()
-        # Limpieza de bloques residuales lentos de Ubuntu
-        remove_keys = ("lesspipe", "dircolors", "debian_chroot", "color_prompt", "alert=", "alias ls=", "alias ll=", "alias la=", "alias l=", "HISTSIZE", "HISTFILESIZE", "HISTTIMEFORMAT", "HISTCONTROL", "histappend", "autocd", "cdspell", "dirspell")
-        content = "\n".join(l for l in content.splitlines() if not any(k in l for k in remove_keys)).rstrip()
+            if "# --- END CYBERPUNK CONFIG ---" in content:
+                content = re.sub(r"# --- CYBERPUNK CONFIG ---.*?# --- END CYBERPUNK CONFIG ---\n?", "", content, flags=re.S).rstrip()
+            else:
+                content = content.split("# --- CYBERPUNK CONFIG ---")[0].rstrip()
     else:
         content = ""
 
     with open(bashrc_path, "w", encoding="utf-8") as f:
-        f.write(content + "\n\n" + BASHRC_CONFIG + "\n")
+        f.write(content + "\n\n" + BASHRC_CONFIG + "\n# --- END CYBERPUNK CONFIG ---\n")
     fix_ownership(bashrc_path)
+    fix_ownership(config_dir)
 
     print("  [OK] Entorno de usuario V3.1 Turbo (Linux-First) configurado.", flush=True)
     print("\n🚀 ¡Instalacion V3.1 en Linux Nativo completada con exito!", flush=True)
+
+
+def _proc_version_is_microsoft():
+    try:
+        with open("/proc/version", "r", errors="ignore") as pv:
+            return "microsoft" in pv.read().lower()
+    except OSError:
+        return False
 
 
 def main():
@@ -1713,7 +1795,7 @@ def main():
     is_wsl = not IS_WINDOWS and (
         os.path.exists("/proc/sys/fs/binfmt_misc/WSLCommandLine")
         or bool(os.environ.get("WSL_DISTRO_NAME"))
-        or (os.path.exists("/proc/version") and "microsoft" in open("/proc/version", "r", errors="ignore").read().lower())
+        or _proc_version_is_microsoft()
     )
 
     if "--only-wsl" in sys.argv or "--skip-windows" in sys.argv:
