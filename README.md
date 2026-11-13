@@ -47,14 +47,27 @@ python3 setup_terminal_gcloud.py
 
 ---
 
-### 4. Edición Studio Slate Pro (V4.0 // Profesional & Zero-Latency)
+### 4. Edición Studio Slate Pro (V5.0 // Profesional & Zero-Latency)
 Para entornos de desarrollo profesional, presentaciones técnicas e ingeniería de sistemas sin fatiga visual:
 
 ```powershell
 python setup_terminal_pro.py
-# O con fondo sólido (sin acrílico): python setup_terminal_pro.py --solid
-# En WSL / Linux nativo: python3 setup_terminal_pro.py --wsl
+# Simulación sin tocar nada:          python setup_terminal_pro.py --dry-run
+# Perfil translúcido (por defecto opaco): python setup_terminal_pro.py --acrylic
+# En WSL / Linux nativo:              python3 setup_terminal_pro.py --wsl
 ```
+
+> **¿Qué instala?**
+> * **Interfaz en Clay Slate:** Windows Terminal (perfil `Ubuntu` opaco, copiar/pegar con Ctrl+Shift+C/V), Starship, eza, fastfetch, fzf, lazygit, tmux y btop.
+> * **Código con los colores de Claude**, con ajustes propios (variables en arena, operadores en cian, menos blanco): `cat`, `git diff`, Vim, micro, `md`, lo que escribes en la línea de comandos, `jq` y la consola de Python.
+> * **WSL más rápido:**
+>   * Windows fuera del PATH, con un puente en `~/.local/winbin` para `code`, `clip.exe`, etc.;
+>   * red mirrored y DNS por túnel;
+>   * la VM sigue viva 10 min tras cerrar la última pestaña;
+>   * servicios innecesarios desactivados y Docker que arranca al primer uso.
+> * Hace copias de todo antes de tocarlo y se puede revertir con `--rollback`.
+>
+> Después: `wsl --shutdown` y abrir una pestaña nueva. Detalles en el **[Manual Studio Pro](./manual_referencia_terminal_pro.md)**.
 
 ---
 
@@ -72,9 +85,9 @@ python terminal_turbo.py
 
 | Archivo | Propósito |
 | :--- | :--- |
-| **`setup_terminal_pro.py`** | **Edición Studio Pro (Recomendada Pro):** Arquitectura modular, paleta **Clay Slate**, guardia POSIX, bimodal (`cdw`, `cdd`, `cdp`, `cdev`), `weather`/`clock`/`matrix` con la paleta, instalación idempotente, copias de seguridad automáticas y reversión (`--rollback`, `--rollback-original`, `--dry-run`). |
+| **`setup_terminal_pro.py`** | **Edición Studio Pro V5.0 (Recomendada Pro):** interfaz en **Clay Slate**, código con los colores de Claude (bat, delta, Vim, micro, glow, ble.sh, jq, Python), WSL optimizado (`.wslconfig`, `wsl.conf`, `~/.local/winbin`, servicios), tmux y btop, bimodal (`cdw`, `cdd`, `cdp`, `cdev`), `weather`/`clock`/`matrix`, instalación idempotente, copias de seguridad y reversión (`--rollback`, `--rollback-original`, `--dry-run`). |
 | **`setup_terminal_pro_gcloud.py`** | **Studio Pro para instancias Google Cloud:** mismo estilo y paleta Clay Slate, pero ligero (sin `ble.sh` ni extras de escritorio) para SSH instantáneo. |
-| **`manual_referencia_terminal_pro.md`** | **[Manual Completo Studio Pro](./manual_referencia_terminal_pro.md)** con guía de navegación bimodal, Starship Pro y comandos. |
+| **`manual_referencia_terminal_pro.md`** | **[Manual Completo Studio Pro](./manual_referencia_terminal_pro.md)**: paleta de la interfaz, colores del código, Vim, comandos, ajustes de WSL, instalación y solución de problemas. |
 | **`terminal_turbo.py`** | **Edición Turbo (Linux-First // Zero-Latency):** Versión optimizada para portátiles y flujo de trabajo Linux nativo. Arranque instantáneo (~300 ms), prompt Starship sin cuellos de botella 9P (< 20 ms), inicio en `$HOME` ext4, Git fscache y atajos de integración (`cdw`, `cdd`, `cdp`, `opgx`). |
 | **`setup_terminal_v3_1.py`** | **Instalador Cyberpunk estándar:** Edición con bootloader animado, prompt Starship extendido, paleta eza ampliada y fondo skyline desplegable. |
 | **`setup_terminal_V3.py`** | Instalador master de referencia Cyberpunk V3. |
@@ -104,7 +117,7 @@ python terminal_turbo.py
 | `cheat <cmd>` / `tldr` | Chuletas interactivas offline con ejemplos prácticos de cualquier comando. |
 | `fkill` | Selector difuso para cerrar procesos del sistema. |
 | `extract <archivo>` | Descompresor universal automático (`.zip`, `.tar.gz`, `.7z`, `.rar`, etc.). |
-| `clean-ram` | Libera la memoria caché de WSL y se la devuelve a Windows. |
+| `clean-ram` | Libera la memoria caché de WSL y se la devuelve a Windows (ediciones V3/Turbo; en Pro no hace falta, lo hace `autoMemoryReclaim=gradual`). |
 | `matrix`, `netrunner` | Lluvia digital Cyberpunk continua (`-u 7`). |
 
 👉 Para ver la documentación detallada con diagramas de flujo y explicaciones de cada herramienta, consulta el **[Manual Definitivo de Referencia](./manual_referencia_super_terminal_v3.md)**.
