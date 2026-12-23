@@ -1,6 +1,11 @@
-# ⚡ ALEXTEC // MI TERMINAL (Cyberpunk Netrunner Setup)
+# mi-terminal
 
-Repositorio personal para desplegar y sincronizar mi entorno de terminal **Cyberpunk Netrunner** en cualquier ordenador nuevo (Windows 11 + WSL, Linux nativo o servidores en la nube).
+Scripts en Python que configuran mi entorno de terminal en un equipo nuevo: Windows 11 con WSL, Linux nativo (Ubuntu/Debian) o un servidor en Google Cloud. Instalan las herramientas, aplican los temas y dejan listos los alias y atajos.
+
+Hay dos líneas visuales: **Studio Pro**, sobria y pensada para trabajar, y **Cyberpunk**, la original.
+
+> [!WARNING]
+> Estos scripts instalan paquetes y modifican archivos como `~/.bashrc`, la configuración de Windows Terminal y la de WSL. Léelos antes de ejecutarlos. La edición Studio Pro permite simular los cambios con `--dry-run` y revertirlos con `--rollback`.
 
 ---
 
@@ -18,7 +23,7 @@ python setup_terminal_v3_1.py
 > **¿Qué hace de forma 100% automática?**
 > * Descarga e instala las fuentes **`JetBrainsMono Nerd Font`** en Windows si no están.
 > * Configura Windows Terminal con la paleta de colores Cyberpunk, ligaduras de código y el tamaño calibrado (128x32).
-> * Copia y activa el fondo animado `lofi_city_skyline.gif` desde la carpeta `assets/` directamente en Windows Terminal.
+> * Si pones un GIF en `assets/lofi_city_skyline.gif`, lo usa como fondo animado en Windows Terminal (no se incluye ninguno).
 > * Instala en WSL: `eza`, `batcat`, `micro`, `glow`, `lazygit`, `lazydocker`, `starship`, `ble.sh`, `zoxide`, `fzf`, `fastfetch` y `grc`.
 > * Configura el bootloader animado *typewriter* y silencia el MOTD genérico.
 
@@ -89,10 +94,9 @@ python terminal_turbo.py
 | **`setup_terminal_pro_gcloud.py`** | **Studio Pro para instancias Google Cloud:** mismo estilo y paleta Clay Slate, pero ligero (sin `ble.sh` ni extras de escritorio) para SSH instantáneo. |
 | **`manual_referencia_terminal_pro.md`** | **[Manual Completo Studio Pro](./manual_referencia_terminal_pro.md)**: paleta de la interfaz, colores del código, Vim, comandos, ajustes de WSL, instalación y solución de problemas. |
 | **`terminal_turbo.py`** | **Edición Turbo (Linux-First // Zero-Latency):** Versión optimizada para portátiles y flujo de trabajo Linux nativo. Arranque instantáneo (~300 ms), prompt Starship sin cuellos de botella 9P (< 20 ms), inicio en `$HOME` ext4, Git fscache y atajos de integración (`cdw`, `cdd`, `cdp`, `opgx`). |
-| **`setup_terminal_v3_1.py`** | **Instalador Cyberpunk estándar:** Edición con bootloader animado, prompt Starship extendido, paleta eza ampliada y fondo skyline desplegable. |
+| **`setup_terminal_v3_1.py`** | **Instalador Cyberpunk estándar:** Edición con bootloader animado, prompt Starship extendido, paleta eza ampliada y fondo animado opcional. |
 | **`setup_terminal_V3.py`** | Instalador master de referencia Cyberpunk V3. |
 | **`setup_terminal_gcloud.py`** | Instalador exclusivo para servidores Debian 13 en la nube de Google Cloud (con alias `fd`, FZF completion y telemetría orbital). |
-| **`assets/lofi_city_skyline.gif`** | Fondo animado original que el instalador despliega automáticamente en Windows Terminal. |
 | **`manual_referencia_super_terminal_v3.md`** | **[Manual Completo de Referencia V3](./manual_referencia_super_terminal_v3.md)** con todos los atajos, comandos y utilidades. |
 | **`manual_controles_vim.md`** | **[Guía de Controles Vim](./manual_controles_vim.md)**: manual exhaustivo de atajos, gramática modal, text objects, splits y cheat sheet. |
 
@@ -121,3 +125,9 @@ python terminal_turbo.py
 | `matrix`, `netrunner` | Lluvia digital Cyberpunk continua (`-u 7`). |
 
 👉 Para ver la documentación detallada con diagramas de flujo y explicaciones de cada herramienta, consulta el **[Manual Definitivo de Referencia](./manual_referencia_super_terminal_v3.md)**.
+
+---
+
+## Licencia
+
+[MIT](./LICENSE) © 2026 Alejandro Esteban González. Las herramientas que se instalan tienen sus propias licencias.

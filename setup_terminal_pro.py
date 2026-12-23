@@ -2334,7 +2334,24 @@ def install_linux_wsl(is_dry_run=False, skip_packages=False, skip_system=False):
     print("   Abre una pestana nueva para cargarlo (wsl.conf necesita 'wsl --shutdown' desde Windows).")
 
 
+HELP_TEXT = """Uso: python setup_terminal_pro.py [opciones]
+
+  (sin opciones)        Instala la edicion Studio Pro
+  --dry-run             Muestra lo que haria sin modificar nada
+  --acrylic             Perfil translucido en Windows Terminal
+  --skip-packages       No instala paquetes (Linux / WSL)
+  --skip-system         No toca la configuracion del sistema (Linux / WSL)
+  --rollback            Restaura la ultima copia de seguridad
+  --rollback-original   Restaura la configuracion original
+  -h, --help            Muestra esta ayuda y sale
+"""
+
+
 def main():
+    if "-h" in sys.argv or "--help" in sys.argv:
+        print(HELP_TEXT)
+        return
+
     print("=" * 70)
     print(f"  ALEXTEC // STUDIO PRO TERMINAL SETUP (v{SCRIPT_VERSION})")
     print("=" * 70)
